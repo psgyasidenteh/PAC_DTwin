@@ -1,0 +1,35 @@
+# OS Metadata
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Python & Environment
+__pycache__/
+*.py[cod]
+*.class
+*.env
+.venv/
+env/
+
+# Scratch & Temporary Media
+Err/
+ref2_page*.png
+*.tmp
+push_to_github.bat
+Refs/
+scratch/
+
+# Private Thesis, Engineering Documents & Media (Excluded from public repo)
+Documentations/
+P&ID/
+*.pdf
+*.docx
+*.xlsx
+*.apw
+*.vsdx
+*.dwg
+*.mp4
+
+# Editor & IDE settings
+.vscode/
+.idea/

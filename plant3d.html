@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PAC D-Twin | 3D Industrial Plant Digital Twin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles/scada-tokens.css?v=2.5.0" />
+  <link rel="stylesheet" href="styles/layout.css?v=2.5.0" />
+  <link rel="stylesheet" href="styles/components.css?v=2.5.0" />
+
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-family: var(--font-sans);
+    }
+
+    .plant3d-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .plant3d-header {
+      height: 54px;
+      min-height: 54px;
+      background: #ffffff;
+      border-bottom: 1px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      gap: 12px;
+      z-index: 20;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+    }
+
+    .plant3d-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .plant3d-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: #0f172a;
+    }
+
+    .plant3d-sub {
+      font-size: 11px;
+      color: #0284c7;
+      font-family: var(--font-mono);
+      font-weight: 600;
+    }
+
+    .plant3d-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hud-btn {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .hud-btn:hover {
+      border-color: #0284c7;
+      color: #0284c7;
+      background: #e0f2fe;
+    }
+
+    .hud-btn.active {
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #ffffff;
+    }
+
+    .hud-btn.primary {
+      background: #ecfdf5;
+      border-color: #10b981;
+      color: #047857;
+    }
+
+    .hud-btn.primary:hover {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    #plant3d-viewport-wrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    #plant3d-viewport {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .plant3d-hud-panel {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 15;
+      max-width: calc(100vw - 28px);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    .plant3d-hud-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .hud-label {
+      font-size: 10px;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #64748b;
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
+    .plant3d-selected-bar {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 15;
+      font-size: 12px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    .tag-label-3d {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: #0f172a;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #0284c7;
+      padding: 2px 6px;
+      border-radius: 4px;
+      pointer-events: none;
+      white-space: nowrap;
+      user-select: none;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+
+    .zone-label-3d {
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 700;
+      color: #334155;
+      background: rgba(248, 250, 252, 0.86);
+      border: 1px solid #94a3b8;
+      padding: 2px 7px;
+      border-radius: 4px;
+      pointer-events: none;
+      white-space: nowrap;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="plant3d-shell">
+    <header class="plant3d-header">
+      <div class="plant3d-brand">
+        <a href="index.html#pfd" class="hud-btn primary">&larr; Master PFD</a>
+        <a href="index.html#area-500" class="hud-btn">Area 500 P&amp;ID</a>
+        <a href="index.html#area-600" class="hud-btn">Area 600 P&amp;ID</a>
+        <div style="margin-left: 6px;">
+          <div class="plant3d-title">PAC D-TWIN &bull; 3D INDUSTRIAL PLANT</div>
+          <div class="plant3d-sub">Awaso 30 kt/a Facility &bull; Site Layout &amp; Dual-Twin</div>
+        </div>
+      </div>
+
+      <div class="plant3d-actions">
+        <span class="hud-btn" id="kpi-3d-feed" style="cursor: default;">Feed: 756.0 kg/h</span>
+        <span class="hud-btn" id="kpi-3d-kiln" style="cursor: default;">Kiln: 850.0 &deg;C</span>
+        <span class="hud-btn" id="kpi-3d-pac" style="cursor: default;">PAC Out: 2185.9 kg/h</span>
+        <button class="hud-btn active" id="btn-toggle-isolate">Isolate Area: ON</button>
+        <button class="hud-btn active" id="btn-toggle-hsse">HSSE Layer: ON</button>
+        <button class="hud-btn active" id="btn-toggle-labels">Labels: ON</button>
+        <button class="hud-btn" id="btn-sky-mode">Sun: Daylight</button>
+        <button class="hud-btn" id="btn-global-wiremesh">Shells: Solid (Real-Life)</button>
+        <button class="hud-btn primary" id="btn-sim-run">Sim: RUNNING</button>
+      </div>
+    </header>
+
+    <div id="plant3d-viewport-wrap">
+      <div id="plant3d-viewport"></div>
+
+      <!-- Selected Equipment Quick Bar (for per-unit Blender Wiremesh Shell toggle) -->
+      <div class="plant3d-selected-bar" id="selected-unit-bar">
+        <span class="hud-label" style="margin-right: 0;">Selected:</span>
+        <strong id="selected-unit-label" style="font-family: var(--font-mono); color: #0284c7;">Click any equipment or pipe</strong>
+        <button class="hud-btn" id="btn-unit-wiremesh" style="display: none;">Hide / Wiremesh Shell</button>
+      </div>
+
+      <!-- ASME A13.1 & HSSE Legend Card -->
+      <div class="plant3d-hud-panel" style="left: auto; right: 14px; top: 14px; bottom: auto; padding: 8px 12px; gap: 5px;">
+        <div class="hud-label" style="margin-bottom: 2px;">ASME A13.1 &amp; HSSE Color Standard</div>
+        <div class="plant3d-hud-row" style="font-size: 10px; font-family: var(--font-mono); gap: 10px;">
+          <span><span style="display:inline-block;width:9px;height:9px;background:#dc2626;border-radius:2px;"></span> Firewater</span>
+          <span><span style="display:inline-block;width:9px;height:9px;background:#eab308;border-radius:2px;"></span> HCl / LPG / Guard</span>
+          <span><span style="display:inline-block;width:9px;height:9px;background:#16a34a;border-radius:2px;"></span> Water / Showers</span>
+        </div>
+        <div class="plant3d-hud-row" style="font-size: 10px; font-family: var(--font-mono); gap: 10px;">
+          <span><span style="display:inline-block;width:9px;height:9px;background:#0d9488;border-radius:2px;"></span> PAC Product</span>
+          <span><span style="display:inline-block;width:9px;height:9px;background:#b45309;border-radius:2px;"></span> Ore / Slurry</span>
+          <span><span style="display:inline-block;width:9px;height:9px;background:#0284c7;border-radius:2px;"></span> ETP Effluent</span>
+        </div>
+      </div>
+
+      <!-- Camera Presets & Cutaway Quick Controls -->
+      <div class="plant3d-hud-panel">
+        <div class="plant3d-hud-row">
+          <span class="hud-label">Camera:</span>
+          <button class="hud-btn active" data-cam="overview">Full Site</button>
+          <button class="hud-btn" data-cam="area100">Area 100 (Raw Ore)</button>
+          <button class="hud-btn" data-cam="area200">Area 200 (Kiln)</button>
+          <button class="hud-btn" data-cam="area300">Area 300 (Flue Gas)</button>
+          <button class="hud-btn" data-cam="area400">Area 400 (Mag Sep)</button>
+          <button class="hud-btn" data-cam="area500">Area 500 (Wet Grinding)</button>
+          <button class="hud-btn" data-cam="area600">Area 600 (Leaching)</button>
+          <button class="hud-btn" data-cam="area700">Area 700 (PAC &amp; Dispatch)</button>
+        </div>
+        <div class="plant3d-hud-row" style="font-size: 10px; color: #64748b; font-family: var(--font-mono);">
+          Left-drag: Orbit &bull; Right-drag: Pan &bull; Scroll: Zoom &bull; Click unit/pipe: Inspect &amp; Toggle Wiremesh Shell
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/plant3dMain.js?v=2.6.1"></script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+/* ==========================================================================
+   SCADA TOKENS & SYSTEM DESIGN PALETTE
+   Industrial Daylight Light Theme (Mission-Control Chemical Digital Twin)
+   Typography: Inter (UI/Engineering) + JetBrains Mono (Telemetry/Tags)
+   ========================================================================== */
+
+:root,
+[data-theme="light"] {
+  /* ========================================================================
+     INDUSTRIAL DAYLIGHT LIGHT THEME
+     ======================================================================== */
+  --bg-app: #f1f5f9;
+  --bg-surface-0: #ffffff;
+  --bg-surface-1: #f8fafc;
+  --bg-surface-2: #f1f5f9;
+  --bg-surface-3: #e2e8f0;
+  --bg-surface-glass: rgba(255, 255, 255, 0.94);
+  --bg-surface-hover: rgba(15, 23, 42, 0.04);
+  --bg-surface-active: rgba(2, 132, 199, 0.10);
+
+  /* Crisp Structural Borders */
+  --border-subtle: #e2e8f0;
+  --border-medium: #cbd5e1;
+  --border-strong: #94a3b8;
+  --border-cyan: rgba(2, 132, 199, 0.35);
+  --border-emerald: rgba(5, 150, 105, 0.35);
+  --border-amber: rgba(217, 119, 6, 0.35);
+  --border-rose: rgba(225, 29, 72, 0.35);
+
+  /* Precision Engineering Accents */
+  --color-cyan: #0284c7;
+  --color-cyan-glow: rgba(2, 132, 199, 0.28);
+  --color-teal: #0d9488;
+  --color-emerald: #059669;
+  --color-amber: #d97706;
+  --color-rose: #e11d48;
+  --color-blue: #2563eb;
+  --color-purple: #7c3aed;
+
+  /* Chemical Process Piping Palette (ASME A13.1 High-Contrast on Light) */
+  --pipe-bauxite-slurry: #b45309;
+  --pipe-calcined-ore: #c2410c;
+  --pipe-hcl-acid: #ca8a04;
+  --pipe-plp-liquor: #0d9488;
+  --pipe-pac-product: #059669;
+  --pipe-cooling-water: #2563eb;
+  --pipe-flue-gas: #64748b;
+  --pipe-process-water: #16a34a;
+  --pipe-magnetite: #475569;
+  --pipe-silica: #64748b;
+  --pipe-steam: #dc2626;
+
+  /* Text & Typography Hierarchy (Inter + JetBrains Mono) */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
+
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-tertiary: #64748b;
+  --text-inverse: #ffffff;
+  --text-cyan: #0284c7;
+  --text-emerald: #059669;
+  --text-amber: #b45309;
+  --text-rose: #e11d48;
+
+  /* Subtle Semantic Fill Tokens */
+  --bg-cyan-subtle: rgba(2, 132, 199, 0.10);
+  --bg-emerald-subtle: rgba(5, 150, 105, 0.10);
+  --bg-amber-subtle: rgba(217, 119, 6, 0.10);
+  --bg-rose-subtle: rgba(225, 29, 72, 0.10);
+
+  /* Spacing Scale (4pt/8pt Base Unit) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* Concentric Border Radii */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+
+  /* Elevation Shadows */
+  --shadow-elevation-1: 0 1px 3px rgba(15, 23, 42, 0.08);
+  --shadow-elevation-2: 0 4px 14px -2px rgba(15, 23, 42, 0.12);
+  --shadow-card: 0 6px 20px -4px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --shadow-panel: -8px 0 28px rgba(15, 23, 42, 0.12);
+  --backdrop-blur: blur(16px) saturate(160%);
+
+  /* Layout Viewport Geometry */
+  --header-height: 60px;
+  --kpi-ribbon-height: 46px;
+  --sidebar-width: 270px;
+}
+
+/* Base Reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Tabular Numbers for all real-time dynamic values */
+.tabular-nums,
+.tag-val,
+.metric-value,
+.stream-card-val,
+.gauge-val,
+.kpi-value {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+}

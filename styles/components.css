@@ -1,0 +1,1427 @@
+/* ==========================================================================
+   SCADA COMPONENTS: FACEPLATES, DRAWERS, MODALS & GAUGES
+   Industrial Daylight Light Theme
+   Conforming to Frontend_Design.md, Better_Layout.md & Better_Typography.md
+   ========================================================================== */
+
+/* 1. ISA-18.2 ALARM ANNUNCIATION BAR */
+.alarm-banner {
+  height: 34px;
+  background: var(--bg-surface-0);
+  color: var(--text-primary);
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: var(--space-4);
+  font-size: 11px;
+  font-family: var(--font-mono);
+  z-index: 38;
+}
+
+.alarm-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.alarm-flash-badge {
+  padding: 2px 7px;
+  border-radius: var(--radius-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.alarm-priority-trip {
+  background: var(--color-rose);
+  color: #ffffff;
+  animation: alarm-blink 1s infinite;
+}
+
+.alarm-priority-warn {
+  background: var(--color-amber);
+  color: #000000;
+}
+
+@keyframes alarm-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* 2. DRAGGABLE ISA-5.1 CONTROLLER FACEPLATE MODAL (No AI-Slop Glow Borders) */
+.faceplate-modal {
+  position: absolute;
+  top: 75px;
+  right: 24px;
+  width: 320px;
+  background: var(--bg-surface-0);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-panel);
+  display: flex;
+  flex-direction: column;
+  z-index: 50;
+  overflow: hidden;
+  animation: slide-in-scale 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slide-in-scale {
+  from { opacity: 0; transform: translateY(-8px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.faceplate-header {
+  padding: 10px 14px;
+  background: var(--bg-surface-1);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: move;
+}
+
+.faceplate-tag {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-cyan);
+  letter-spacing: -0.01em;
+  font-family: var(--font-mono);
+}
+
+.faceplate-desc {
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+
+.faceplate-close {
+  background: transparent;
+  border: none;
+  color: var(--text-tertiary);
+  font-size: 16px;
+  cursor: pointer;
+  padding: 4px;
+  min-width: 28px;
+  min-height: 28px;
+  border-radius: var(--radius-xs);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.faceplate-close:hover {
+  color: var(--text-primary);
+  background: var(--bg-surface-hover);
+}
+
+.faceplate-close:active {
+  transform: scale(0.96);
+}
+
+.faceplate-body {
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* PV / SP / OP Vertical Bar Gauge Display */
+.gauges-container {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+  background: var(--bg-surface-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  text-align: center;
+}
+
+.gauge-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.gauge-title {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+}
+
+.gauge-bar-track {
+  width: 12px;
+  height: 85px;
+  background: var(--bg-surface-3);
+  border-radius: var(--radius-full);
+  position: relative;
+  overflow: hidden;
+  margin-block: var(--space-1);
+  border: 1px solid var(--border-subtle);
+}
+
+.gauge-bar-fill {
+  width: 100%;
+  position: absolute;
+  bottom: 0;
+  border-radius: var(--radius-full);
+  transition: height 0.25s ease;
+}
+
+.fill-pv { background: #0284c7; }
+.fill-sp { background: #10b981; }
+.fill-op { background: #f59e0b; }
+
+.gauge-val {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+}
+
+/* Mode Buttons */
+.mode-toggle-group {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.mode-btn {
+  padding-block: 7px;
+  min-height: 32px;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-medium);
+  background: var(--bg-surface-1);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.mode-btn:hover {
+  background: var(--bg-surface-hover);
+  color: var(--text-primary);
+}
+
+.mode-btn.active {
+  background: #0284c7;
+  color: #ffffff;
+  border-color: #0369a1;
+}
+
+/* Setpoint Input Row */
+.sp-input-row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.sp-input {
+  flex: 1;
+  background: var(--bg-surface-1);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-xs);
+  padding: 6px 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.sp-input:focus {
+  border-color: var(--color-cyan);
+}
+
+/* 3. SLIDE-OUT CONTROL DRAWER: FEED & DESIGN SPECS */
+.drawer-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 420px;
+  height: 100%;
+  background: var(--bg-surface-0);
+  border-left: 1px solid var(--border-medium);
+  box-shadow: var(--shadow-panel);
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.drawer-panel.open {
+  transform: translateX(0);
+}
+
+.drawer-header {
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-surface-1);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.drawer-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.drawer-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Structured Grouping (Better_Layout.md #1: Group with Space, Not Lines) */
+.control-card {
+  background: var(--bg-surface-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.control-card-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-cyan);
+}
+
+.slider-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.slider-label-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+}
+
+.slider-control {
+  width: 100%;
+  accent-color: var(--color-cyan);
+  cursor: pointer;
+}
+
+/* 4. STREAM TELEMETRY HOVER TOOLTIP */
+.stream-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: var(--bg-surface-0);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  box-shadow: var(--shadow-panel);
+  font-size: 11px;
+  color: var(--text-primary);
+  z-index: 60;
+  min-width: 220px;
+  display: none;
+}
+
+.tooltip-header {
+  font-weight: 800;
+  color: var(--text-cyan);
+  margin-bottom: var(--space-1);
+  font-size: 11.5px;
+  font-family: var(--font-mono);
+}
+
+.tooltip-row {
+  display: flex;
+  justify-content: space-between;
+  padding-block: 2px;
+}
+
+.tooltip-key {
+  color: var(--text-secondary);
+}
+
+.tooltip-val {
+  font-weight: 600;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+}
+
+/* 5. EKF SOFT SENSOR INDUSTRIAL DASHBOARD STYLES */
+.ekf-card {
+  background: var(--bg-surface-0);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  box-shadow: var(--shadow-elevation-1);
+  transition: border-color 0.2s ease, transform 0.15s ease;
+}
+
+.ekf-card:hover {
+  border-color: var(--border-medium);
+  transform: translateY(-1px);
+}
+
+.ekf-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.ekf-tag-pill {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--text-cyan);
+  background: var(--bg-cyan-subtle);
+  padding: 2px 7px;
+  border-radius: var(--radius-xs);
+  letter-spacing: 0.02em;
+}
+
+.ekf-area-badge {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ekf-status-pill {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ekf-status-optimal {
+  background: var(--bg-emerald-subtle);
+  color: var(--text-emerald);
+  border: 1px solid var(--border-emerald);
+}
+
+.ekf-status-tracking {
+  background: var(--bg-cyan-subtle);
+  color: var(--text-cyan);
+  border: 1px solid var(--border-cyan);
+}
+
+.ekf-status-rejected {
+  background: var(--bg-rose-subtle);
+  color: var(--text-rose);
+  border: 1px solid var(--border-rose);
+}
+
+.ekf-status-warn {
+  background: var(--bg-amber-subtle);
+  color: var(--text-amber);
+  border: 1px solid var(--border-amber);
+}
+
+.ekf-sparkline-wrap {
+  width: 100%;
+  height: 36px;
+  background: var(--bg-surface-1);
+  border-radius: var(--radius-xs);
+  padding: 2px 4px;
+  border: 1px solid var(--border-subtle);
+}
+
+.ekf-bench-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+}
+
+.ekf-filter-group {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.ekf-filter-btn {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-0);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.ekf-filter-btn:hover {
+  background: var(--bg-surface-hover);
+  color: var(--text-primary);
+  border-color: var(--border-medium);
+}
+
+.ekf-filter-btn.active {
+  background: var(--bg-cyan-subtle);
+  color: var(--text-cyan);
+  border-color: var(--border-cyan);
+}
+
+.ekf-bench-input {
+  height: 32px;
+  background: var(--bg-surface-0);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-xs);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 0 8px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.ekf-bench-input:focus {
+  border-color: var(--color-cyan);
+}
+
+.ekf-stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10.5px;
+  line-height: 1.4;
+  padding-block: 1px;
+}
+
+/* 6. HAZOP SAFETY SIMULATOR & SIS INTERLOCK SUITE */
+.hazop-subtab-btn {
+  height: 28px;
+  padding: 0 12px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-0);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.hazop-subtab-btn:hover {
+  background: var(--bg-surface-hover);
+  color: var(--text-primary);
+  border-color: var(--border-medium);
+}
+
+.hazop-subtab-btn.active {
+  background: var(--bg-rose-subtle);
+  color: var(--text-rose);
+  border-color: var(--border-rose);
+}
+
+.sif-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-3);
+}
+
+.sif-card {
+  background: var(--bg-surface-0);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  box-shadow: var(--shadow-elevation-1);
+  transition: border-color 0.2s ease;
+}
+
+.sif-card.tripped {
+  border-color: rgba(225, 29, 72, 0.6);
+  background: rgba(225, 29, 72, 0.05);
+}
+
+.sif-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sil-badge {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 3px;
+  letter-spacing: 0.04em;
+}
+
+.sil-3 {
+  background: var(--bg-rose-subtle);
+  color: var(--text-rose);
+  border: 1px solid var(--border-rose);
+}
+
+.sil-2 {
+  background: var(--bg-amber-subtle);
+  color: var(--text-amber);
+  border: 1px solid var(--border-amber);
+}
+
+.sil-1 {
+  background: var(--bg-cyan-subtle);
+  color: var(--text-cyan);
+  border: 1px solid var(--border-cyan);
+}
+
+.esd-btn {
+  height: 38px;
+  background: linear-gradient(180deg, #be123c 0%, #9f1239 100%);
+  border: 1px solid #f43f5e;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  transition: all 0.15s ease;
+}
+
+.esd-btn:hover {
+  background: #e11d48;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(225, 29, 72, 0.4);
+}
+
+.esd-btn:active {
+  transform: scale(0.98);
+}
+
+.hazop-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.hazop-table th {
+  background: var(--bg-surface-2);
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  font-size: 9.5px;
+  letter-spacing: 0.05em;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-medium);
+  text-align: left;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.hazop-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  vertical-align: top;
+  line-height: 1.4;
+}
+
+.hazop-table tr:hover td {
+  background: var(--bg-surface-hover);
+  color: var(--text-primary);
+}
+
+.risk-matrix-table {
+  border-collapse: collapse;
+  margin: 0 auto;
+}
+
+.risk-matrix-table td, .risk-matrix-table th {
+  width: 60px;
+  height: 52px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  border: 1px solid var(--border-medium);
+}
+
+.risk-cell-high {
+  background: var(--bg-rose-subtle);
+  color: var(--text-rose);
+  font-weight: 700;
+}
+
+.risk-cell-med {
+  background: var(--bg-amber-subtle);
+  color: var(--text-amber);
+  font-weight: 700;
+}
+
+.risk-cell-low {
+  background: var(--bg-emerald-subtle);
+  color: var(--text-emerald);
+  font-weight: 700;
+}
+
+/* =========================================================================
+   INDUSTRIAL TECHNO-ECONOMIC & GHANA ESG SUITE STYLES
+   ========================================================================= */
+
+.econ-nav-bar {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.econ-tab-btn {
+  background: var(--bg-surface-0);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+.econ-tab-btn:hover {
+  background: var(--bg-surface-hover);
+  color: var(--text-primary);
+  border-color: var(--border-medium);
+}
+
+.econ-tab-btn.active {
+  background: var(--bg-cyan-subtle);
+  border-color: var(--color-cyan);
+  color: var(--text-cyan);
+  font-weight: 700;
+  box-shadow: 0 1px 4px rgba(2, 132, 199, 0.14);
+}
+
+.econ-currency-pill {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 2px;
+  gap: 2px;
+}
+
+.currency-toggle-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.currency-toggle-btn.active {
+  background: var(--bg-surface-0);
+  color: var(--text-cyan);
+  box-shadow: var(--shadow-elevation-1);
+}
+
+.econ-slider-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-4);
+  background: var(--bg-surface-0);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-elevation-1);
+}
+
+.econ-slider-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.econ-slider-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11.5px;
+}
+
+.econ-slider-label {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.econ-slider-val {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--color-cyan);
+}
+
+.econ-range-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 5px;
+  background: var(--bg-surface-3);
+  border-radius: 4px;
+  outline: none;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.econ-range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-cyan);
+  cursor: pointer;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(2, 132, 199, 0.45);
+  transition: transform 0.1s;
+}
+
+.econ-range-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.25);
+}
+
+.financial-table-container {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-0);
+  box-shadow: var(--shadow-elevation-1);
+}
+
+.financial-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.financial-table th {
+  background: var(--bg-surface-2);
+  color: var(--text-tertiary);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-medium);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.financial-table td {
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.financial-table tr:hover td {
+  background: var(--bg-surface-hover);
+  color: var(--text-primary);
+}
+
+.financial-table td.numeric {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+.financial-table td.highlight {
+  color: var(--text-cyan);
+  font-weight: 700;
+}
+
+.financial-table td.positive {
+  color: var(--text-emerald);
+}
+
+.financial-table td.negative {
+  color: var(--text-rose);
+}
+
+.esg-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+}
+
+.esg-badge.compliant {
+  background: var(--bg-emerald-subtle);
+  color: var(--text-emerald);
+  border: 1px solid var(--border-emerald);
+}
+
+.esg-badge.warning {
+  background: var(--bg-amber-subtle);
+  color: var(--text-amber);
+  border: 1px solid var(--border-amber);
+}
+
+.esg-badge.exceeded {
+  background: var(--bg-rose-subtle);
+  color: var(--text-rose);
+  border: 1px solid var(--border-rose);
+}
+
+.waterfall-card {
+  background: var(--bg-surface-0);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  box-shadow: var(--shadow-elevation-1);
+}
+
+/* Category Switcher Tabs */
+.econ-cat-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.econ-cat-btn:hover {
+  color: var(--text-primary);
+  background: var(--bg-surface-hover);
+}
+
+.econ-cat-btn.active {
+  background: var(--bg-surface-0);
+  border-color: var(--color-cyan);
+  color: var(--text-cyan);
+  font-weight: 700;
+  box-shadow: var(--shadow-elevation-1);
+}
+
+/* Capacity Utilization Selector Presets */
+.capacity-preset-btn {
+  background: var(--bg-surface-0);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.capacity-preset-btn:hover {
+  color: var(--text-primary);
+  background: var(--bg-cyan-subtle);
+  border-color: var(--border-cyan);
+}
+
+.capacity-preset-btn.active {
+  background: var(--bg-cyan-subtle);
+  border-color: var(--color-cyan);
+  color: var(--text-cyan);
+  font-weight: 700;
+  box-shadow: 0 1px 4px rgba(2, 132, 199, 0.18);
+}
+
+/* IIC Dual-Twin Registry & APM Cockpit */
+.dual-twin-card {
+  background: var(--bg-surface-0);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--shadow-elevation-1);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dual-twin-card:hover {
+  border-color: var(--border-cyan);
+  box-shadow: var(--shadow-card);
+}
+
+.iso10816-pill {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.iso10816-pill.zone-a {
+  background: var(--bg-emerald-subtle);
+  color: var(--text-emerald);
+  border: 1px solid var(--border-emerald);
+}
+
+.iso10816-pill.zone-b {
+  background: var(--bg-cyan-subtle);
+  color: var(--text-cyan);
+  border: 1px solid var(--border-cyan);
+}
+
+.iso10816-pill.zone-c {
+  background: var(--bg-amber-subtle);
+  color: var(--text-amber);
+  border: 1px solid var(--border-amber);
+}
+
+.iso10816-pill.zone-d {
+  background: var(--bg-rose-subtle);
+  color: var(--text-rose);
+  border: 1px solid var(--border-rose);
+}
+
+.stream-chip-link {
+  font-size: 10px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--bg-cyan-subtle);
+  color: var(--text-cyan);
+  border: 1px solid var(--border-cyan);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.stream-chip-link:hover {
+  background: var(--color-cyan);
+  border-color: var(--color-cyan);
+  color: #ffffff;
+}
+
+.inst-chip-link {
+  font-size: 10px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--bg-amber-subtle);
+  color: var(--text-amber);
+  border: 1px solid var(--border-amber);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.inst-chip-link:hover {
+  background: var(--color-amber);
+  border-color: var(--color-amber);
+  color: #ffffff;
+}
+
+/* SCADA Industrial Global Hover Tooltip & Popovers */
+.scada-tooltip-popup {
+  position: fixed;
+  z-index: 99999;
+  pointer-events: none;
+  background: var(--bg-surface-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--border-medium);
+  box-shadow: var(--shadow-panel);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  max-width: 320px;
+  color: var(--text-primary);
+  font-size: 11px;
+  line-height: 1.45;
+  transition: opacity 0.12s ease-out;
+  transform: translateZ(0);
+}
+
+.scada-tooltip-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.scada-tooltip-cat {
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--bg-cyan-subtle);
+  color: var(--text-cyan);
+  font-family: var(--font-mono);
+}
+
+.scada-tooltip-title {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.scada-tooltip-body {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.scada-tooltip-body strong {
+  color: var(--text-primary);
+}
+
+/* Tooltip Trigger Helpers */
+.tooltip-trigger-label {
+  cursor: help;
+  border-bottom: 1px dotted rgba(100, 116, 139, 0.45);
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.tooltip-trigger-label:hover {
+  color: var(--text-cyan) !important;
+  border-bottom-color: var(--color-cyan);
+}
+
+.tooltip-info-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--bg-cyan-subtle);
+  color: var(--text-cyan);
+  font-size: 9.5px;
+  font-weight: 700;
+  margin-left: 4px;
+  cursor: help;
+  vertical-align: middle;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.tooltip-info-badge:hover {
+  background: var(--color-cyan);
+  color: #ffffff;
+  transform: scale(1.15);
+}
+
+.tooltip-pill-compact {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  cursor: help;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.tooltip-pill-compact:hover {
+  color: var(--text-primary);
+  border-color: var(--border-cyan);
+  background: var(--bg-cyan-subtle);
+}
+
+/* Parameter Grid & Interactive Cards */
+.econ-param-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: var(--space-3);
+}
+
+.econ-param-card {
+  background: var(--bg-surface-0);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: var(--shadow-elevation-1);
+  transition: border-color 0.15s ease;
+}
+
+.econ-param-card:hover {
+  border-color: var(--border-cyan);
+}
+
+.econ-param-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.econ-param-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.econ-param-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--bg-surface-1);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-xs);
+  padding: 2px 6px;
+}
+
+.econ-param-input-wrapper:focus-within {
+  border-color: var(--color-cyan);
+  box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15);
+}
+
+.econ-num-input {
+  background: transparent;
+  border: none;
+  color: var(--text-cyan);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  width: 65px;
+  text-align: right;
+  outline: none;
+}
+
+.econ-param-unit {
+  font-size: 10px;
+  color: var(--text-tertiary);
+  font-family: var(--font-mono);
+}
+
+.econ-param-bounds {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  color: var(--text-tertiary);
+  margin-top: 1px;
+}
+
+.econ-default-mark {
+  color: var(--text-tertiary);
+  font-weight: 500;
+}
+
+.econ-param-card.modified {
+  border-color: var(--border-cyan);
+  background: var(--bg-cyan-subtle);
+}
+
+.econ-modified-pill {
+  font-size: 9px;
+  background: var(--bg-cyan-subtle);
+  color: var(--text-cyan);
+  border: 1px solid var(--border-cyan);
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+}
+
+/* ==========================================================================
+   MOBILE & TOUCH RESPONSIVE STYLES (< 768px)
+   ========================================================================== */
+@media (max-width: 768px) {
+  /* 1. Feed / Design Drawer Panel */
+  .drawer-panel {
+    width: 100% !important;
+    max-width: 100vw !important;
+    z-index: 105;
+  }
+
+  /* 2. ISA-5.1 Faceplate Controller Modal */
+  .faceplate-modal {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    width: calc(100vw - 24px) !important;
+    max-width: 340px !important;
+    z-index: 110 !important;
+  }
+
+  /* 3. Analytics Viewports & Dashboards */
+  .analytics-container,
+  #analytics-viewport-container > div {
+    padding: 12px 10px 80px 10px !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  /* 4. Economics & ESG */
+  .econ-nav-bar {
+    gap: 6px;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 8px;
+    scrollbar-width: none;
+  }
+
+  .econ-nav-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .econ-tab-btn {
+    flex: 0 0 auto;
+    padding: 6px 10px;
+    font-size: 11px;
+  }
+
+  .econ-currency-pill {
+    margin-left: 0;
+    flex: 0 0 auto;
+  }
+
+  .econ-param-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .econ-slider-row {
+    grid-template-columns: 1fr;
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .financial-table-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* 5. HAZOP Safety Simulator */
+  .sif-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .hazop-table-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* 6. Soft Sensors & EKF */
+  .ekf-dashboard-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* 7. Stream Table Container */
+  .stream-table-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* 8. Area P&ID Floating Toolbar */
+  .pid-toolbar {
+    height: auto !important;
+    min-height: 44px;
+    padding: 6px 10px !important;
+    flex-direction: column;
+    align-items: stretch !important;
+    gap: 6px;
+  }
+
+  .pid-toolbar > div:first-child {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .pid-toolbar > div:first-child::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pid-toolbar > div:last-child {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .pid-toolbar > div:last-child::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* 9. IIC Dual-Twin Registry Mobile Overrides */
+  .dual-twin-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .dual-twin-card-body {
+    grid-template-columns: 1fr !important;
+  }
+  .fleet-apm-ribbon {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
