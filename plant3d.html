@@ -6,11 +6,11 @@
   <title>PAC D-Twin | 3D Industrial Plant Digital Twin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles/scada-tokens.css?v=2.5.0" />
-  <link rel="stylesheet" href="styles/layout.css?v=2.5.0" />
-  <link rel="stylesheet" href="styles/components.css?v=2.5.0" />
+  <link rel="stylesheet" href="styles/scada-tokens.css?v=2.7.0" />
+  <link rel="stylesheet" href="styles/layout.css?v=2.7.0" />
+  <link rel="stylesheet" href="styles/components.css?v=2.7.0" />
 
   <style>
     body {
@@ -51,17 +51,19 @@
     }
 
     .plant3d-title {
-      font-size: 14px;
-      font-weight: 800;
-      letter-spacing: 0.3px;
+      font-family: var(--font-display);
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
       color: #0f172a;
     }
 
     .plant3d-sub {
-      font-size: 11px;
+      font-size: 11.5px;
       color: #0284c7;
-      font-family: var(--font-mono);
+      font-family: var(--font-hud);
       font-weight: 600;
+      letter-spacing: 0.03em;
     }
 
     .plant3d-actions {
@@ -75,9 +77,10 @@
       background: #f8fafc;
       border: 1px solid #cbd5e1;
       color: #1e293b;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
+      font-family: var(--font-hud);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
       padding: 6px 11px;
       border-radius: 6px;
       cursor: pointer;
@@ -149,10 +152,10 @@
     }
 
     .hud-label {
-      font-size: 10px;
-      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-family: var(--font-hud);
       text-transform: uppercase;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.7px;
       color: #64748b;
       font-weight: 700;
       margin-right: 4px;
@@ -171,18 +174,20 @@
       align-items: center;
       gap: 10px;
       z-index: 15;
-      font-size: 12px;
+      font-family: var(--font-hud);
+      font-size: 12.5px;
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
     }
 
     .tag-label-3d {
-      font-family: var(--font-mono);
-      font-size: 10px;
+      font-family: var(--font-hud);
+      font-size: 11.5px;
       font-weight: 700;
+      letter-spacing: 0.04em;
       color: #0f172a;
       background: rgba(255, 255, 255, 0.92);
       border: 1px solid #0284c7;
-      padding: 2px 6px;
+      padding: 1px 6px;
       border-radius: 4px;
       pointer-events: none;
       white-space: nowrap;
@@ -191,11 +196,12 @@
     }
 
     .zone-label-3d {
-      font-family: var(--font-sans);
-      font-size: 10px;
+      font-family: var(--font-hud);
+      font-size: 11px;
       font-weight: 700;
+      letter-spacing: 0.04em;
       color: #334155;
-      background: rgba(248, 250, 252, 0.86);
+      background: rgba(248, 250, 252, 0.88);
       border: 1px solid #94a3b8;
       padding: 2px 7px;
       border-radius: 4px;
@@ -219,9 +225,9 @@
       </div>
 
       <div class="plant3d-actions">
-        <span class="hud-btn" id="kpi-3d-feed" style="cursor: default;">Feed: 756.0 kg/h</span>
-        <span class="hud-btn" id="kpi-3d-kiln" style="cursor: default;">Kiln: 850.0 &deg;C</span>
-        <span class="hud-btn" id="kpi-3d-pac" style="cursor: default;">PAC Out: 2185.9 kg/h</span>
+        <span class="hud-btn" id="kpi-3d-feed" style="cursor: default; font-family: var(--font-mono); font-size: 11px;">Feed: 756.0 kg/h</span>
+        <span class="hud-btn" id="kpi-3d-kiln" style="cursor: default; font-family: var(--font-mono); font-size: 11px;">Kiln: 850.0 &deg;C</span>
+        <span class="hud-btn" id="kpi-3d-pac" style="cursor: default; font-family: var(--font-mono); font-size: 11px;">PAC Out: 2185.9 kg/h</span>
         <button class="hud-btn active" id="btn-toggle-isolate">Isolate Area: ON</button>
         <button class="hud-btn active" id="btn-toggle-hsse">HSSE Layer: ON</button>
         <button class="hud-btn active" id="btn-toggle-labels">Labels: ON</button>

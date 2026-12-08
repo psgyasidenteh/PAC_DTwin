@@ -165,36 +165,36 @@ export class PfdRenderer {
             <g id="pfd-zones-layer">
               <!-- North Row Zones -->
               <rect x="35" y="40" width="285" height="275" rx="8" fill="rgba(217, 119, 6, 0.05)" stroke="rgba(180, 83, 9, 0.35)" stroke-width="1.2" stroke-dasharray="6,4" />
-              <text x="50" y="60" fill="#b45309" font-family="var(--font-mono)" font-size="11" font-weight="700">AREA 100: RAW ORE COMMINUTION</text>
+              <text x="50" y="60" fill="#b45309" font-family="var(--font-hud)" font-size="12" font-weight="700" letter-spacing="0.04em">AREA 100: RAW ORE COMMINUTION</text>
 
               <rect x="340" y="40" width="320" height="275" rx="8" fill="rgba(234, 88, 12, 0.05)" stroke="rgba(194, 65, 12, 0.35)" stroke-width="1.2" stroke-dasharray="6,4" />
-              <text x="355" y="60" fill="#c2410c" font-family="var(--font-mono)" font-size="11" font-weight="700">AREA 200: PYRO-PROCESSING</text>
+              <text x="355" y="60" fill="#c2410c" font-family="var(--font-hud)" font-size="12" font-weight="700" letter-spacing="0.04em">AREA 200: PYRO-PROCESSING</text>
 
               <rect x="680" y="40" width="500" height="275" rx="8" fill="rgba(100, 116, 139, 0.05)" stroke="rgba(71, 85, 105, 0.35)" stroke-width="1.2" stroke-dasharray="6,4" />
-              <text x="695" y="60" fill="#475569" font-family="var(--font-mono)" font-size="11" font-weight="700">AREA 300: FLUE GAS &amp; SCRUBBING</text>
+              <text x="695" y="60" fill="#475569" font-family="var(--font-hud)" font-size="12" font-weight="700" letter-spacing="0.04em">AREA 300: FLUE GAS &amp; SCRUBBING</text>
 
               <rect x="1200" y="40" width="380" height="275" rx="8" fill="rgba(180, 83, 9, 0.05)" stroke="rgba(180, 83, 9, 0.35)" stroke-width="1.2" stroke-dasharray="6,4" />
-              <text x="1215" y="60" fill="#b45309" font-family="var(--font-mono)" font-size="11" font-weight="700">AREA 400: MAGNETIC SEPARATION</text>
+              <text x="1215" y="60" fill="#b45309" font-family="var(--font-hud)" font-size="12" font-weight="700" letter-spacing="0.04em">AREA 400: MAGNETIC SEPARATION</text>
 
               <!-- Central Pipe Rack & Access Spine Corridor -->
               <rect x="35" y="335" width="1545" height="58" rx="6" fill="rgba(2, 132, 199, 0.05)" stroke="rgba(2, 132, 199, 0.28)" stroke-width="1" />
-              <text x="810" y="352" fill="#0369a1" font-family="var(--font-mono)" font-size="10" font-weight="700" text-anchor="middle" opacity="0.9">CENTRAL PIPE RACK &amp; INTER-AREA UTILITY CORRIDOR</text>
+              <text x="810" y="352" fill="#0369a1" font-family="var(--font-hud)" font-size="11" font-weight="700" letter-spacing="0.05em" text-anchor="middle" opacity="0.9">CENTRAL PIPE RACK &amp; INTER-AREA UTILITY CORRIDOR</text>
 
               <!-- South Row Zones -->
               <rect x="35" y="410" width="415" height="455" rx="8" fill="rgba(180, 83, 9, 0.05)" stroke="rgba(180, 83, 9, 0.35)" stroke-width="1.2" stroke-dasharray="6,4" />
-              <text x="50" y="430" fill="#b45309" font-family="var(--font-mono)" font-size="11" font-weight="700">AREA 500: WET GRINDING &amp; CLASSIFICATION</text>
+              <text x="50" y="430" fill="#b45309" font-family="var(--font-hud)" font-size="12" font-weight="700" letter-spacing="0.04em">AREA 500: WET GRINDING &amp; CLASSIFICATION</text>
 
               <rect x="470" y="410" width="435" height="455" rx="8" fill="rgba(8, 145, 178, 0.05)" stroke="rgba(8, 145, 178, 0.35)" stroke-width="1.2" stroke-dasharray="6,4" />
-              <text x="485" y="430" fill="#0e7490" font-family="var(--font-mono)" font-size="11" font-weight="700">AREA 600: LEACHING &amp; FILTRATION</text>
+              <text x="485" y="430" fill="#0e7490" font-family="var(--font-hud)" font-size="12" font-weight="700" letter-spacing="0.04em">AREA 600: LEACHING &amp; FILTRATION</text>
 
               <!-- Bunded 32% HCl Containment Zone -->
               <rect x="920" y="410" width="160" height="455" rx="8" fill="rgba(202, 138, 4, 0.06)" stroke="#ca8a04" stroke-width="1.5" stroke-dasharray="6,3" />
-              <text x="1000" y="430" fill="#a16207" font-family="var(--font-mono)" font-size="10" font-weight="700" text-anchor="middle">HCl BUND (110%)</text>
+              <text x="1000" y="430" fill="#a16207" font-family="var(--font-alarm)" font-size="10.5" font-weight="700" letter-spacing="0.04em" text-anchor="middle">HCl BUND (110%)</text>
               <rect x="942" y="595" width="116" height="125" rx="4" fill="rgba(202, 138, 4, 0.08)" stroke="#ca8a04" stroke-width="1.5" />
-              <text x="1000" y="712" fill="#a16207" font-family="var(--font-mono)" font-size="9" font-weight="700" text-anchor="middle">ACID DIKE WALL</text>
+              <text x="1000" y="712" fill="#a16207" font-family="var(--font-alarm)" font-size="9.5" font-weight="700" text-anchor="middle">ACID DIKE WALL</text>
 
               <rect x="1095" y="410" width="490" height="455" rx="8" fill="rgba(5, 150, 105, 0.05)" stroke="rgba(5, 150, 105, 0.35)" stroke-width="1.2" stroke-dasharray="6,4" />
-              <text x="1110" y="430" fill="#047857" font-family="var(--font-mono)" font-size="11" font-weight="700">AREA 700: BASIFICATION, COOLING &amp; PAC STORAGE</text>
+              <text x="1110" y="430" fill="#047857" font-family="var(--font-hud)" font-size="12" font-weight="700" letter-spacing="0.04em">AREA 700: BASIFICATION, COOLING &amp; PAC STORAGE</text>
 
               <!-- ASME A13.1 Legend Strip -->
               <text x="40" y="895" fill="#475569" font-family="var(--font-mono)" font-size="10" font-weight="600">

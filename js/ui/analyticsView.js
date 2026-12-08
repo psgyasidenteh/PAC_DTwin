@@ -144,9 +144,9 @@ export class AnalyticsView {
         <!-- EKF RUNTIME BANNER -->
         <div style="background: rgba(6, 182, 212, 0.08); border: 1px solid var(--border-cyan); border-radius: var(--radius-md); padding: var(--space-4); display: flex; align-items: center; justify-content: space-between;">
           <div>
-            <div style="font-size: 13.5px; font-weight: 700; color: var(--color-cyan); display: flex; align-items: center; gap: var(--space-2);">
+            <div style="font-family: var(--font-display); font-size: 14px; font-weight: 700; color: var(--color-cyan); display: flex; align-items: center; gap: var(--space-2);">
               <span>Extended Kalman Filter (EKF) Industrial State Observer Suite</span>
-              <span style="font-size: 10px; background: var(--bg-cyan-subtle); color: var(--text-cyan); padding: 2px 7px; border-radius: 4px; font-weight: 700;">14 Plant Observers</span>
+              <span style="font-family: var(--font-alarm); font-size: 10px; background: var(--bg-cyan-subtle); color: var(--text-cyan); padding: 2px 7px; border-radius: 4px; font-weight: 700;">14 Plant Observers</span>
             </div>
             <div style="font-size: 11.5px; color: var(--text-secondary); margin-top: 3px;">
               Recursive discrete EKF with Joseph-form covariance propagation, χ² Normalized Innovation Squared (NIS) outlier gating, dynamic ±1.96σ confidence intervals, and LIMS offline assay calibration.
@@ -364,9 +364,9 @@ export class AnalyticsView {
         <!-- HAZOP RUNTIME & SIS BANNER -->
         <div style="background: var(--bg-rose-subtle); border: 1px solid var(--border-rose); border-radius: var(--radius-md); padding: var(--space-4); display: flex; align-items: center; justify-content: space-between;">
           <div>
-            <div style="font-size: 13.5px; font-weight: 700; color: var(--text-rose); display: flex; align-items: center; gap: var(--space-2);">
+            <div style="font-family: var(--font-display); font-size: 14px; font-weight: 700; color: var(--text-rose); display: flex; align-items: center; gap: var(--space-2);">
               <span>Process Safety Management (PSM) & Dynamic HAZOP Contingency Engine</span>
-              <span style="font-size: 10px; background: var(--bg-rose-subtle); color: var(--text-rose); border: 1px solid var(--border-rose); padding: 2px 7px; border-radius: 4px; font-weight: 700;">IEC 61508 / 61511</span>
+              <span style="font-family: var(--font-alarm); font-size: 10px; background: var(--bg-rose-subtle); color: var(--text-rose); border: 1px solid var(--border-rose); padding: 2px 7px; border-radius: 4px; font-weight: 700;">IEC 61508 / 61511</span>
             </div>
             <div style="font-size: 11.5px; color: var(--text-secondary); margin-top: 3px;">
               Interactive contingency simulator modeling runaway kinetics, flame failures, and automated Safety Instrumented System (SIS) interlocks.
@@ -1476,7 +1476,7 @@ export class AnalyticsView {
           <div class="control-card">
             <span class="control-card-title">Live Unit Cost of Production</span>
             <div style="display: flex; align-items: baseline; gap: var(--space-2); margin-block: var(--space-2);">
-              <span id="econ-unit-cost" style="font-size: 30px; font-weight: 900; color: ${isFavorable ? 'var(--color-emerald)' : 'var(--color-amber)'}; font-family: var(--font-mono);">
+              <span id="econ-unit-cost" style="font-size: 30px; font-weight: 700; color: ${isFavorable ? 'var(--color-emerald)' : 'var(--color-amber)'}; font-family: var(--font-display); font-variant-numeric: tabular-nums;">
                 ${this.fmtMoney(econ.unitCostPerTonne)}
               </span>
               <span style="font-size: 11px; color: var(--text-tertiary);">/ t PAC</span>
@@ -1490,7 +1490,7 @@ export class AnalyticsView {
           <div class="control-card">
             <span class="control-card-title">Project Net Present Value (NPV)</span>
             <div style="display: flex; align-items: baseline; gap: var(--space-2); margin-block: var(--space-2);">
-              <span id="econ-npv" style="font-size: 30px; font-weight: 900; color: var(--color-cyan); font-family: var(--font-mono);">
+              <span id="econ-npv" style="font-size: 30px; font-weight: 700; color: var(--color-cyan); font-family: var(--font-display); font-variant-numeric: tabular-nums;">
                 ${this.fmtMoneyShort(dcf.npvUsd)}
               </span>
               <span style="font-size: 11px; color: var(--text-tertiary);">@ ${(p.discountRate * 100).toFixed(1)}% WACC</span>
@@ -1504,7 +1504,7 @@ export class AnalyticsView {
           <div class="control-card">
             <span class="control-card-title">Hourly Gross Operating Margin</span>
             <div style="display: flex; align-items: baseline; gap: var(--space-2); margin-block: var(--space-2);">
-              <span id="econ-gross-margin" style="font-size: 30px; font-weight: 900; color: ${econ.grossMarginHourlyUsd >= 0 ? 'var(--text-emerald)' : 'var(--text-rose)'}; font-family: var(--font-mono);">
+              <span id="econ-gross-margin" style="font-size: 30px; font-weight: 700; color: ${econ.grossMarginHourlyUsd >= 0 ? 'var(--text-emerald)' : 'var(--text-rose)'}; font-family: var(--font-display); font-variant-numeric: tabular-nums;">
                 ${econ.grossMarginPercent >= 0 ? '+' : ''}${econ.grossMarginPercent}%
               </span>
               <span style="font-size: 11px; color: var(--text-tertiary); font-family: var(--font-mono);">(${this.fmtMoneyShort(econ.grossMarginHourlyUsd)}/h)</span>
@@ -1518,7 +1518,7 @@ export class AnalyticsView {
           <div class="control-card">
             <span class="control-card-title">GWCL Potable Water Facilitated</span>
             <div style="display: flex; align-items: baseline; gap: var(--space-2); margin-block: var(--space-2);">
-              <span style="font-size: 30px; font-weight: 900; color: var(--text-cyan); font-family: var(--font-mono);">
+              <span style="font-size: 30px; font-weight: 700; color: var(--text-cyan); font-family: var(--font-display); font-variant-numeric: tabular-nums;">
                 ${esg ? (esg.galamseyWaterRemediation.annualWaterPurifiedM3 / 1e6).toFixed(0) : '160'}M
               </span>
               <span style="font-size: 11px; color: var(--text-tertiary);">m³/yr clean water</span>
@@ -2283,7 +2283,7 @@ export class AnalyticsView {
               Fleet Mechanical Health
             </div>
             <div style="display: flex; align-items: baseline; gap: 8px; margin-top: 4px;">
-              <span id="fleet-health-val" style="font-size: 26px; font-weight: 900; color: ${avgHealthIndex >= 90 ? 'var(--color-emerald)' : 'var(--color-amber)'}; font-family: var(--font-mono);">
+              <span id="fleet-health-val" style="font-size: 26px; font-weight: 700; color: ${avgHealthIndex >= 90 ? 'var(--color-emerald)' : 'var(--color-amber)'}; font-family: var(--font-display); font-variant-numeric: tabular-nums;">
                 ${avgHealthIndex.toFixed(1)}%
               </span>
               <span class="status-pill" style="font-size: 9px; padding: 2px 6px; border-color: var(--color-emerald); color: var(--color-emerald);">
@@ -2301,7 +2301,7 @@ export class AnalyticsView {
               Connected Motor Power
             </div>
             <div style="display: flex; align-items: baseline; gap: 8px; margin-top: 4px;">
-              <span id="fleet-power-val" style="font-size: 26px; font-weight: 900; color: var(--color-cyan); font-family: var(--font-mono);">
+              <span id="fleet-power-val" style="font-size: 26px; font-weight: 700; color: var(--color-cyan); font-family: var(--font-display); font-variant-numeric: tabular-nums;">
                 ${totalActivePowerKw.toFixed(1)} kW
               </span>
               <span style="font-size: 11px; color: var(--text-tertiary); font-family: var(--font-mono);">415V 3-Phase</span>
@@ -2317,7 +2317,7 @@ export class AnalyticsView {
               ISA-88 Operating Fleet
             </div>
             <div style="display: flex; align-items: baseline; gap: 8px; margin-top: 4px;">
-              <span id="fleet-status-val" style="font-size: 26px; font-weight: 900; color: var(--text-primary); font-family: var(--font-mono);">
+              <span id="fleet-status-val" style="font-size: 26px; font-weight: 700; color: var(--text-primary); font-family: var(--font-display); font-variant-numeric: tabular-nums;">
                 ${runningCount} <span style="font-size: 14px; color: var(--text-tertiary); font-weight: 600;">/ ${totalAssets} Active</span>
               </span>
             </div>
@@ -2332,7 +2332,7 @@ export class AnalyticsView {
               Asset Integrity & RUL
             </div>
             <div style="display: flex; align-items: baseline; gap: 8px; margin-top: 4px;">
-              <span style="font-size: 26px; font-weight: 900; color: ${vibAlertCount > 0 ? 'var(--color-rose)' : (attentionCount > 0 ? 'var(--color-amber)' : 'var(--color-emerald)')}; font-family: var(--font-mono);">
+              <span style="font-size: 26px; font-weight: 700; color: ${vibAlertCount > 0 ? 'var(--color-rose)' : (attentionCount > 0 ? 'var(--color-amber)' : 'var(--color-emerald)')}; font-family: var(--font-display); font-variant-numeric: tabular-nums;">
                 ${attentionCount} Attention
               </span>
               <span style="font-size: 10px; color: var(--text-secondary);">RUL &lt; 3,500h</span>

@@ -54,10 +54,11 @@
 }
 
 .brand-title {
-  font-size: 14px;
+  font-family: var(--font-display);
+  font-size: 14.5px;
   font-weight: 700;
   color: var(--text-primary);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   line-height: 1.2;
 }
 
@@ -136,10 +137,11 @@
   border-radius: var(--radius-full);
   background: var(--bg-emerald-subtle);
   border: 1px solid var(--border-emerald);
+  font-family: var(--font-alarm);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-emerald);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
 }
 
 .status-dot {
@@ -183,20 +185,22 @@
 }
 
 .kpi-label {
-  font-size: 10px;
+  font-family: var(--font-condensed);
+  font-size: 11px;
   color: var(--text-tertiary);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  font-weight: 600;
+  letter-spacing: 0.06em;
+  font-weight: 700;
   white-space: nowrap;
 }
 
 .kpi-value {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--text-primary);
-  font-family: var(--font-mono);
-  letter-spacing: -0.01em;
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
 }
 
 .kpi-unit {
@@ -230,7 +234,8 @@
 }
 
 .nav-section-title {
-  font-size: 10px;
+  font-family: var(--font-condensed);
+  font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;

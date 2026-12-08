@@ -1,7 +1,7 @@
 /* ==========================================================================
    SCADA TOKENS & SYSTEM DESIGN PALETTE
    Industrial Daylight Light Theme (Mission-Control Chemical Digital Twin)
-   Typography: Inter (UI/Engineering) + JetBrains Mono (Telemetry/Tags)
+   Typography: Space Grotesk, Rajdhani, Barlow (+ Condensed), Chakra Petch, IBM Plex Mono
    ========================================================================== */
 
 :root,
@@ -50,9 +50,13 @@
   --pipe-silica: #64748b;
   --pipe-steam: #dc2626;
 
-  /* Text & Typography Hierarchy (Inter + JetBrains Mono) */
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
+  /* Text & Typography Hierarchy */
+  --font-sans: 'Barlow', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-condensed: 'Barlow Condensed', 'Barlow', sans-serif;
+  --font-display: 'Space Grotesk', 'Barlow', sans-serif;
+  --font-hud: 'Rajdhani', 'Space Grotesk', sans-serif;
+  --font-alarm: 'Chakra Petch', 'IBM Plex Mono', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'SF Mono', 'Fira Code', monospace;
 
   --text-primary: #0f172a;
   --text-secondary: #334155;
@@ -123,13 +127,17 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Tabular Numbers for all real-time dynamic values */
+/* Tabular Numbers & Industrial Typography Utility Classes */
 .tabular-nums,
 .tag-val,
 .metric-value,
 .stream-card-val,
-.gauge-val,
-.kpi-value {
+.gauge-val {
   font-variant-numeric: tabular-nums;
   font-family: var(--font-mono);
+}
+
+.kpi-value {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-display);
 }

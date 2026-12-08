@@ -14,8 +14,8 @@
   align-items: center;
   justify-content: space-between;
   padding-inline: var(--space-4);
-  font-size: 11px;
-  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-family: var(--font-alarm);
   z-index: 38;
 }
 
@@ -83,11 +83,11 @@
 }
 
 .faceplate-tag {
-  font-size: 13px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
   color: var(--text-cyan);
   letter-spacing: -0.01em;
-  font-family: var(--font-mono);
+  font-family: var(--font-display);
 }
 
 .faceplate-desc {
@@ -147,7 +147,8 @@
 }
 
 .gauge-title {
-  font-size: 9px;
+  font-family: var(--font-condensed);
+  font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -269,7 +270,8 @@
 }
 
 .drawer-title {
-  font-size: 14px;
+  font-family: var(--font-display);
+  font-size: 14.5px;
   font-weight: 700;
   color: var(--text-primary);
 }
@@ -295,7 +297,8 @@
 }
 
 .control-card-title {
-  font-size: 11px;
+  font-family: var(--font-condensed);
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -386,27 +389,30 @@
 }
 
 .ekf-tag-pill {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 800;
+  font-family: var(--font-alarm);
+  font-size: 10.5px;
+  font-weight: 700;
   color: var(--text-cyan);
   background: var(--bg-cyan-subtle);
   padding: 2px 7px;
   border-radius: var(--radius-xs);
-  letter-spacing: 0.02em;
-}
-
-.ekf-area-badge {
-  font-size: 9.5px;
-  font-weight: 700;
-  color: var(--text-tertiary);
-  text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 
-.ekf-status-pill {
-  font-size: 9.5px;
+.ekf-area-badge {
+  font-family: var(--font-condensed);
+  font-size: 10.5px;
   font-weight: 700;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.ekf-status-pill {
+  font-family: var(--font-alarm);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
   padding: 2px 6px;
   border-radius: var(--radius-xs);
   display: inline-flex;
@@ -517,6 +523,7 @@
 .hazop-subtab-btn {
   height: 28px;
   padding: 0 12px;
+  font-family: var(--font-alarm);
   font-size: 11px;
   font-weight: 600;
   border-radius: var(--radius-xs);
@@ -570,12 +577,12 @@
 }
 
 .sil-badge {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  font-weight: 800;
-  padding: 1px 5px;
+  font-family: var(--font-alarm);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
   border-radius: 3px;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
 }
 
 .sil-3 {
@@ -601,9 +608,10 @@
   background: linear-gradient(180deg, #be123c 0%, #9f1239 100%);
   border: 1px solid #f43f5e;
   color: #ffffff;
-  font-weight: 800;
-  font-size: 11.5px;
-  letter-spacing: 0.04em;
+  font-family: var(--font-alarm);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.05em;
   border-radius: var(--radius-xs);
   cursor: pointer;
   display: inline-flex;
@@ -632,9 +640,11 @@
 .hazop-table th {
   background: var(--bg-surface-2);
   color: var(--text-tertiary);
+  font-family: var(--font-condensed);
   text-transform: uppercase;
-  font-size: 9.5px;
-  letter-spacing: 0.05em;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   padding: 8px 10px;
   border-bottom: 1px solid var(--border-medium);
   text-align: left;
@@ -843,10 +853,11 @@
 .financial-table th {
   background: var(--bg-surface-2);
   color: var(--text-tertiary);
-  font-size: 10px;
+  font-family: var(--font-condensed);
+  font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   padding: 8px 12px;
   border-bottom: 1px solid var(--border-medium);
   position: sticky;
@@ -892,7 +903,8 @@
   border-radius: 4px;
   font-size: 10px;
   font-weight: 700;
-  font-family: var(--font-mono);
+  font-family: var(--font-alarm);
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
@@ -998,11 +1010,12 @@
 }
 
 .iso10816-pill {
-  font-size: 9.5px;
+  font-size: 10px;
   font-weight: 700;
   padding: 2px 7px;
   border-radius: 4px;
-  font-family: var(--font-mono);
+  font-family: var(--font-alarm);
+  letter-spacing: 0.03em;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -1106,20 +1119,21 @@
 }
 
 .scada-tooltip-cat {
-  font-size: 9px;
-  font-weight: 800;
+  font-size: 9.5px;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   padding: 1px 5px;
   border-radius: 3px;
   background: var(--bg-cyan-subtle);
   color: var(--text-cyan);
-  font-family: var(--font-mono);
+  font-family: var(--font-alarm);
 }
 
 .scada-tooltip-title {
-  font-size: 11.5px;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
   color: var(--text-primary);
 }
 
@@ -1277,15 +1291,15 @@
 }
 
 .econ-modified-pill {
-  font-size: 9px;
+  font-size: 9.5px;
   background: var(--bg-cyan-subtle);
   color: var(--text-cyan);
   border: 1px solid var(--border-cyan);
   padding: 1px 5px;
   border-radius: 3px;
   font-weight: 700;
-  font-family: var(--font-mono);
-  letter-spacing: 0.02em;
+  font-family: var(--font-alarm);
+  letter-spacing: 0.03em;
 }
 
 /* ==========================================================================

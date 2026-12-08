@@ -10,13 +10,13 @@ import { SoftSensorModule } from './engine/softSensors.js?v=2.4.1';
 import { EconomicsEngine } from './engine/economicsEngine.js?v=2.4.1';
 import { GhanaEsgEngine } from './engine/ghanaEsgEngine.js?v=2.4.1';
 
-import { PfdRenderer } from './ui/pfdRenderer.js?v=2.5.0';
-import { PidRenderer } from './ui/pidRenderer.js?v=2.5.0';
-import { FaceplateModal } from './ui/faceplateModal.js?v=2.5.0';
-import { FeedControlsModal } from './ui/feedControlsModal.js?v=2.5.0';
-import { InspectorDrawer } from './ui/inspectorDrawer.js?v=2.5.0';
-import { AnalyticsView } from './ui/analyticsView.js?v=2.5.0';
-import { TooltipManager } from './ui/tooltipManager.js?v=2.5.0';
+import { PfdRenderer } from './ui/pfdRenderer.js?v=2.7.0';
+import { PidRenderer } from './ui/pidRenderer.js?v=2.7.0';
+import { FaceplateModal } from './ui/faceplateModal.js?v=2.7.0';
+import { FeedControlsModal } from './ui/feedControlsModal.js?v=2.7.0';
+import { InspectorDrawer } from './ui/inspectorDrawer.js?v=2.7.0';
+import { AnalyticsView } from './ui/analyticsView.js?v=2.7.0';
+import { TooltipManager } from './ui/tooltipManager.js?v=2.7.0';
 
 class DigitalTwinApp {
   constructor() {
