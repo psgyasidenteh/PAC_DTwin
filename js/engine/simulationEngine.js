@@ -47,12 +47,12 @@ export class SimulationEngine {
     // Plant Boundary Control Inputs
     this.capacityUtilization = 1.0;
     this.plantInputs = {
-      bauxiteFeedRateKgH: 755.99,
+      bauxiteFeedRateKgH: 755.987,
       gibbsiteGradePercent: 59.7,
       fe2o3GradePercent: 1.59,
       sio2GradePercent: 35.12,
       ambientTempC: 32.0,
-      designSpecTargetConversion: 0.884,
+      designSpecTargetConversion: 0.991,
       designSpecTargetBasicity: 48.5,
       coolingWaterLossActive: false
     };
@@ -272,12 +272,13 @@ export class SimulationEngine {
     }
 
     if (newInputs.designSpecTargetConversion !== undefined) {
+      const s402 = this.getStream("402");
       const reqHcl = this.leachingModel.solveRequiredHclForTargetConversion({
         targetConversion: newInputs.designSpecTargetConversion,
-        feedBauxiteKgH: this.plantInputs.bauxiteFeedRateKgH,
+        feedBauxiteKgH: s402 ? s402.massFlowKgH : 502.701,
         reactorTempC: this.instruments["TIC-605"].pv
       });
-      const ratioSp = Number((reqHcl / this.plantInputs.bauxiteFeedRateKgH).toFixed(2));
+      const ratioSp = Number((reqHcl / (s402 ? s402.massFlowKgH : 502.701)).toFixed(2));
       this.instruments["FFIC-601"].sp = ratioSp;
       if (this.controllers["FFIC-601"]) {
         this.controllers["FFIC-601"].setSetpoint(ratioSp);
@@ -285,7 +286,7 @@ export class SimulationEngine {
     }
 
     if (newInputs.designSpecTargetBasicity !== undefined) {
-      const plpLiquorKgH = this.getStream("606") ? this.getStream("606").massFlowKgH : 1852.2;
+      const plpLiquorKgH = this.getStream("606") ? this.getStream("606").massFlowKgH : 2893.070;
       const reqCa = this.speciationModel.solveRequiredReagentForTargetBasicity({
         targetBasicityPercent: newInputs.designSpecTargetBasicity,
         alcl3LiquorKgH: plpLiquorKgH
@@ -341,12 +342,14 @@ export class SimulationEngine {
     }
 
     // 3. Re-solve Design Specs for Conversion & Basicity
+    const scaleOre = oreRate / 755.987;
+    const estCleanOre = 502.701 * scaleOre;
     const reqHcl = this.leachingModel.solveRequiredHclForTargetConversion({
       targetConversion: this.plantInputs.designSpecTargetConversion,
-      feedBauxiteKgH: oreRate,
+      feedBauxiteKgH: estCleanOre,
       reactorTempC: this.instruments["TIC-605"].pv
     });
-    const ratioSp = Number((reqHcl / oreRate).toFixed(2));
+    const ratioSp = Number((reqHcl / Math.max(1e-3, estCleanOre)).toFixed(2));
     if (this.instruments["FFIC-601"]) {
       this.instruments["FFIC-601"].sp = ratioSp;
     }
@@ -354,13 +357,14 @@ export class SimulationEngine {
       this.controllers["FFIC-601"].setSetpoint(ratioSp);
     }
 
-    const plpLiquorKgH = this.getStream("606") ? this.getStream("606").massFlowKgH : 1852.2;
+    const plpLiquorKgH = this.getStream("606") ? this.getStream("606").massFlowKgH : 2893.070 * scaleOre;
     const reqCa = this.speciationModel.solveRequiredReagentForTargetBasicity({
       targetBasicityPercent: this.plantInputs.designSpecTargetBasicity,
       alcl3LiquorKgH: plpLiquorKgH
     });
+    // Store normalized base dosing rate at current capacity (prevents double scaling in tick())
     if (this.equipment["R-701"]) {
-      this.equipment["R-701"].pip.caDosingRateKgH = reqCa;
+      this.equipment["R-701"].pip.caDosingRateKgH = Number((reqCa / Math.max(0.01, scaleOre)).toFixed(2));
     }
 
     if (restart) {
@@ -461,14 +465,28 @@ export class SimulationEngine {
     }
 
     // -------------------------------------------------------------
-    // 2. Rotary Kiln Physics & Hydraulics (Area 100-500 Mass Balance)
+    // 2. Rotary Kiln Physics & Hydraulics (Aspen V14 Area 100-500 Mass & Energy Balance)
     // -------------------------------------------------------------
-    const u = feedOre / 755.99;
-    const setStreamMass = (id, mass, tempC = null) => {
+    const u = feedOre / 755.987;
+    const initStreamMap = {};
+    for (const s0 of INITIAL_STREAMS) initStreamMap[s0.id] = s0;
+
+    const setStreamMass = (id, mass, tempC = null, comp = null, enthalpyKw = null) => {
       const st = this.getStream(id);
       if (st) {
-        st.massFlowKgH = Number(mass.toFixed(2));
-        if (tempC !== null) st.temperatureC = tempC;
+        st.massFlowKgH = Number(mass.toFixed(3));
+        if (tempC !== null) st.temperatureC = Number(tempC.toFixed(1));
+        if (comp && Object.keys(comp).length > 0) st.comp = comp;
+        if (enthalpyKw !== null) {
+          st.enthalpyKw = Number(enthalpyKw.toFixed(2));
+        } else {
+          const s0 = initStreamMap[id];
+          if (s0 && s0.massFlowKgH > 0 && s0.enthalpyKw !== undefined) {
+            st.enthalpyKw = Number((s0.enthalpyKw * (mass / s0.massFlowKgH)).toFixed(2));
+          } else if (mass === 0) {
+            st.enthalpyKw = 0.0;
+          }
+        }
       }
     };
 
@@ -477,14 +495,14 @@ export class SimulationEngine {
       setStreamMass(id, feedOre);
     }
 
-    const fuelGas = (this.instruments["FIC-202"]?.sp || 174.27) * u;
+    const syngas = (this.instruments["FIC-202"]?.sp || 471.713) * u;
     if (this.instruments["FIC-202"]) {
-      this.instruments["FIC-202"].pv = Number(fuelGas.toFixed(2));
+      this.instruments["FIC-202"].pv = Number(syngas.toFixed(2));
     }
-    const combustionAir = fuelGas * 15.2;
+    const combustionAir = syngas * (506.686 / 471.713);
     const kilnRes = this.kilnModel.solve({
       feedOreKgH: feedOre,
-      fuelGasKgH: fuelGas,
+      fuelGasKgH: syngas,
       combustionAirKgH: combustionAir,
       kilnRpm: this.equipment["RK-201"].edt.driveSpeedRpm
     });
@@ -492,63 +510,78 @@ export class SimulationEngine {
     this.equipment["RK-201"].pip.solidsResidenceTimeMin = kilnRes.tauMinutes;
     this.equipment["RK-201"].pip.burningZoneTempC = kilnRes.solidsDischargeTempC;
     this.equipment["RK-201"].pip.gibbsiteDehydrationConversion = kilnRes.gibbsiteConversion;
+    this.equipment["RK-201"].pip.haematiteReductionConversion = kilnRes.haematiteConversion;
+    this.equipment["RK-201"].pip.heatDutyKw = kilnRes.heatDutyKw;
     this.instruments["TIC-201"].pv = kilnRes.solidsDischargeTempC;
     this.instruments["TIC-202"].pv = kilnRes.exhaustGasTempC;
 
-    // Area 200 & 300 mass conservation (RK-201 -> CY-301 -> BH-301 -> SC-301)
-    setStreamMass("201", fuelGas);
+    // Area 200 & 300 mass + energy conservation (RK-201 -> CL-301 -> CY-301 -> BH-301 -> FN-301 -> SC-301)
+    setStreamMass("201", syngas);
     setStreamMass("202", combustionAir);
-    setStreamMass("203", kilnRes.exhaustGasKgH, kilnRes.exhaustGasTempC);
-    setStreamMass("205", kilnRes.calcinedDischargeKgH, kilnRes.solidsDischargeTempC);
-    setStreamMass("204", kilnRes.calcinedDischargeKgH);
-    setStreamMass("206", kilnRes.calcinedDischargeKgH);
+    setStreamMass("203", kilnRes.exhaustGasKgH, kilnRes.exhaustGasTempC, kilnRes.exhaustComp);
+    setStreamMass("205", kilnRes.calcinedDischargeKgH, kilnRes.solidsDischargeTempC, kilnRes.calcinedComp);
+    setStreamMass("204", kilnRes.calcinedDischargeKgH, 32.0, kilnRes.calcinedComp);
+    setStreamMass("206", kilnRes.calcinedDischargeKgH, 32.0, kilnRes.calcinedComp);
+    setStreamMass("2011", 4500.0 * u, 28.0);
+    setStreamMass("2012", 4500.0 * u, 55.7);
 
-    const cyDust = 20.59 * u;
-    const bhDust = 5.30 * u;
-    const scrubWater = 420.00 * u;
-    const scrubEffluent = 405.00 * u;
-    setStreamMass("301", kilnRes.exhaustGasKgH);
-    setStreamMass("302", kilnRes.exhaustGasKgH);
-    setStreamMass("304", cyDust);
-    setStreamMass("303", kilnRes.exhaustGasKgH - cyDust);
-    setStreamMass("306", bhDust);
-    setStreamMass("305", kilnRes.exhaustGasKgH - cyDust - bhDust);
-    setStreamMass("307", kilnRes.exhaustGasKgH - cyDust - bhDust);
-    setStreamMass("3013", scrubWater);
-    setStreamMass("3014", scrubEffluent);
-    const stackGas = kilnRes.exhaustGasKgH - cyDust - bhDust + scrubWater - scrubEffluent;
-    setStreamMass("308", stackGas);
-    setStreamMass("310", stackGas);
+    const condensate = kilnRes.waterLossKgH; // E-301 / DEHYRAT removes H2O vapor as CONDENSA (153.234 kg/h nom.)
+    const dryDustyGas = Math.max(0, kilnRes.exhaustGasKgH - condensate);
+    const cyDust = kilnRes.entrainedDustKgH * 0.90;
+    const bhDust = kilnRes.entrainedDustKgH * 0.10;
+    const cyGas = Math.max(0, dryDustyGas - cyDust);
+    const pulseAir = 45.000 * u;
+    const cleanGas = Math.max(0, cyGas - bhDust + pulseAir);
+    const scrubWater = 420.000 * u;
+    const scrubEffluent = 420.000 * u;
 
-    // Area 400 mass conservation (MS-401)
-    const magByproduct = 32.10 * u;
+    setStreamMass("301", kilnRes.exhaustGasKgH, kilnRes.exhaustGasTempC, kilnRes.exhaustComp);
+    setStreamMass("3012", condensate, 30.0);
+    setStreamMass("302", dryDustyGas, 30.0);
+    setStreamMass("304", cyDust, 30.0, kilnRes.dustComp);
+    setStreamMass("303", cyGas, 30.0);
+    setStreamMass("306", bhDust, 30.0, kilnRes.dustComp);
+    setStreamMass("3015", pulseAir, 25.0);
+    setStreamMass("305", cleanGas, 30.0);
+    setStreamMass("307", cleanGas, 32.5);
+    setStreamMass("3013", scrubWater, 28.0);
+    setStreamMass("3014", scrubEffluent, 29.4);
+    setStreamMass("308", cleanGas, 30.0);
+    setStreamMass("310", cleanGas, 30.0);
+
+    // Area 400 mass + energy conservation (MS-401 exact Aspen split ratio: 53.309 / 556.010)
+    const magByproduct = kilnRes.calcinedDischargeKgH * (53.309 / 556.010);
     const cleanCalcined = Math.max(0, kilnRes.calcinedDischargeKgH - magByproduct);
-    setStreamMass("401", kilnRes.calcinedDischargeKgH);
-    setStreamMass("404", magByproduct);
-    setStreamMass("404B", magByproduct);
-    setStreamMass("402", cleanCalcined);
-    setStreamMass("403", cleanCalcined);
+    setStreamMass("401", kilnRes.calcinedDischargeKgH, 32.0, kilnRes.calcinedComp);
+    setStreamMass("404", magByproduct, 32.0);
+    setStreamMass("404B", magByproduct, 32.0);
+    setStreamMass("402", cleanCalcined, 32.0);
+    setStreamMass("403", cleanCalcined, 32.0);
 
-    // Area 500 mass conservation (TK-501 -> P-501 -> HC-501 -> ML-501 -> TK-501)
-    const millWater = 438.45 * u;
+    // Area 500 mass + energy conservation (TK-501 -> P-501 -> HC-501 -> ML-501 -> TK-501)
+    const millWater = 833.333 * u;
     const netSlurryOut = cleanCalcined + millWater;
-    const hcRecycle = 238.24 * u;
+    const hcRecycleFrac = 685.351 / 2021.385; // 0.33905
+    const circulatingSlurry = netSlurryOut / (1.0 - hcRecycleFrac);
+    const hcRecycle = circulatingSlurry - netSlurryOut;
     for (const id of ["501", "501B", "501C"]) {
-      setStreamMass(id, cleanCalcined);
+      setStreamMass(id, cleanCalcined, 32.0);
     }
-    setStreamMass("502", millWater);
-    setStreamMass("503", netSlurryOut + hcRecycle);
-    setStreamMass("504", netSlurryOut + hcRecycle);
-    setStreamMass("507", hcRecycle);
-    setStreamMass("505", hcRecycle);
-    setStreamMass("506", netSlurryOut);
+    setStreamMass("502", millWater, 32.0);
+    setStreamMass("503", circulatingSlurry, 32.1);
+    setStreamMass("504", circulatingSlurry, 32.3);
+    setStreamMass("507", hcRecycle, 32.3);
+    setStreamMass("505", hcRecycle, 32.3);
+    setStreamMass("506", netSlurryOut, 32.3);
 
     // -------------------------------------------------------------
-    // 3. Acid Leaching CSTR Physics, Kinetics & Thermal Balances
+    // 3. Acid Leaching CSTR Physics, Kinetics & Thermal Balances (Aspen R-601 / R-602)
     // -------------------------------------------------------------
-    // Flow of 32% HCl is modulated by FFIC-601 (nominal ratio 1.08 => 1475.40 kg/h)
-    const hclRatio = this.instruments["FFIC-601"].pv;
-    const hclFlow = 1475.40 * u * (hclRatio / 1.08);
+    // Use SP (not drifted PV) for HCl ratio so FFIC-601 never random-walks off Aspen steady state
+    const r601Tripped = this.fsms["R-601"] && this.fsms["R-601"].state === "TRIPPED";
+    const hclRatioSp = r601Tripped ? 0.0 : (this.instruments["FFIC-601"].sp || 3.5807);
+    this.instruments["FFIC-601"].pv = Number(hclRatioSp.toFixed(4));
+    const hclFlow = cleanCalcined * hclRatioSp;
     const millOut = netSlurryOut;
 
     let rTemp = this.instruments["TIC-605"].pv;
@@ -558,13 +591,12 @@ export class SimulationEngine {
     const coolingWaterAvailable = !this.plantInputs.coolingWaterLossActive;
 
     if (coolingWaterAvailable) {
-      // Normal temperature tracking with PID cooling modulation
       const targetT = this.instruments["TIC-605"].sp;
-      const coolingDuty = jacketCoolingValveFraction * 180.0; // kW cooling capacity
-      const heatGen = this.equipment["R-601"].pip.reactionHeatGenKw || 142.5;
+      const coolingDuty = jacketCoolingValveFraction * 180.0;
+      const heatGen = Math.abs(this.equipment["R-601"].pip.reactionHeatGenKw || 48.93);
       const netHeatKw = heatGen - coolingDuty;
-      rTemp += netHeatKw * 0.003 * dt;
-      rTemp += (targetT - rTemp) * 0.08 * dt; // approach setpoint
+      rTemp += netHeatKw * 0.002 * dt;
+      rTemp += (targetT - rTemp) * 0.08 * dt;
     } else {
       // Adiabatic Runaway: exothermic heat generation accumulates unchecked
       rTemp = Math.min(rTemp + 1.2, 155.0);
@@ -572,84 +604,87 @@ export class SimulationEngine {
 
     this.instruments["TIC-605"].pv = Number(rTemp.toFixed(1));
 
-    // Evaluate Leaching SCM Kinetics
+    // Evaluate Leaching SCM + Aspen PowerLaw Kinetics
     const leachRes = this.leachingModel.solve({
       feedBauxiteKgH: cleanCalcined,
+      feedWaterKgH: millWater,
       feedHclKgH: hclFlow,
       reactorTempC: rTemp
     });
 
     this.equipment["R-601"].pip.aluminaConversionStage1 = leachRes.X1;
     this.equipment["R-602"].pip.cumulativeAluminaConversion = leachRes.cumulativeConversion;
-    this.equipment["R-601"].pip.reactionHeatGenKw = leachRes.heatGenKwR601;
-    this.equipment["R-602"].pip.reactionHeatGenKw = leachRes.heatGenKwR602;
+    this.equipment["R-601"].pip.reactionHeatGenKw = 48.93 * u;
+    this.equipment["R-602"].pip.reactionHeatGenKw = -24.80 * u;
 
-    // Digester jacket heat exchanger rating calculation
     const hxRating = calculateHeatExchangerRating(
       { hotInC: rTemp, hotOutC: rTemp - 1.0, coldInC: 28.0, coldOutC: 45.0 },
       this.equipment["R-601"].edt.jacketAreaM2 || 12.8,
-      450.0 // U = 450 W/m^2.K
+      450.0
     );
     this.equipment["R-601"].edt.coolingWaterFlowM3H = Number((hxRating.coolingWaterRequiredM3H * jacketCoolingValveFraction).toFixed(1));
 
-    // Area 600 mass conservation (R-601 -> R-602 -> FP-601)
+    // Area 600 mass + energy conservation (R-601 -> R-602 -> FP-601, relief vent S-6007 only >130°C)
     const r601Out = millOut + hclFlow;
-    const silicaCake = leachRes.silicaCakeKgH;
-    const plpOut = Math.max(0, r601Out - silicaCake);
-    setStreamMass("601", hclFlow);
-    setStreamMass("601A", millOut);
-    setStreamMass("602", r601Out);
-    setStreamMass("605", r601Out);
-    setStreamMass("607", silicaCake);
-    setStreamMass("606", plpOut);
-    setStreamMass("606B", plpOut);
+    const reliefVentKgH = rTemp > 130.0 ? Math.min(r601Out * 0.08, (rTemp - 130.0) * 3.5 * u) : 0.0;
+    const r602Out = Math.max(0, r601Out - reliefVentKgH);
+    const silicaCake = Math.min(r602Out * 0.5, leachRes.silicaCakeKgH);
+    const plpOut = Math.max(0, r602Out - silicaCake);
+
+    setStreamMass("601", hclFlow, 32.0);
+    setStreamMass("601A", millOut, 32.3);
+    setStreamMass("602", r601Out, rTemp, leachRes.pulpComp);
+    setStreamMass("605", r602Out, rTemp, leachRes.pulpComp);
+    setStreamMass("6007", reliefVentKgH, rTemp, null, reliefVentKgH * -2.85);
+    setStreamMass("6008", 3200.0 * u, 28.0);
+    setStreamMass("6011", 3200.0 * u, 34.7);
+    setStreamMass("607", silicaCake, rTemp, leachRes.cakeComp);
+    setStreamMass("606", plpOut, rTemp, leachRes.plpComp);
+    setStreamMass("606B", plpOut, rTemp, leachRes.plpComp);
 
     const s605 = this.getStream("605");
-    const s606 = this.getStream("606");
-
-    // Pump P-602 hydraulics & NPSHa check
-    const p602Hydraulics = calculatePumpHydraulics(
-      { shutoffHeadM: 35.0, nominalFlowM3H: 2.5, nominalHeadM: 28.0, ratedRpm: 1450 },
-      1450,
-      s605 ? s605.massFlowKgH / 1450.0 : 1.5,
-      1450.0
-    );
     const p602Npsh = calculateNPSH({
       suctionPressureBara: 3.0,
-      vaporPressureBara: 1.98, // water vapor pressure at 120 C
+      vaporPressureBara: 1.98,
       staticElevationM: 1.5,
       suctionFrictionLossM: 0.35,
-      fluidDensityKgM3: 1450.0,
+      fluidDensityKgM3: 1250.6,
       npshRequiredM: 2.2
     });
     this.equipment["R-601"].edt.pumpCavitationStatus = p602Npsh.status;
 
     // -------------------------------------------------------------
-    // 4. Basification & Keggin Speciation Physics (Area 700 Mass Balance)
+    // 4. Basification & Keggin Speciation Physics (Aspen R-701 + R-702 + E-701)
     // -------------------------------------------------------------
-    const caDosing = (this.equipment["R-701"].pip.caDosingRateKgH || 95.5) * u;
+    const caDosing = (this.equipment["R-701"].pip.caDosingRateKgH || 687.215) * u;
     const specRes = this.speciationModel.solve({
       alcl3LiquorKgH: plpOut,
       caAluminateKgH: caDosing,
-      reactorTempC: this.instruments["TIC-701"].pv
+      reactorTempC: this.instruments["TIC-701"].sp || 70.0,
+      maturationTempC: this.instruments["TIC-702"].sp || 75.0,
+      maturationHours: 3.0
     });
 
     this.instruments["pHIC-701"].pv = Number((3.2 + (specRes.basicityPercent / 100) * 1.8).toFixed(2));
+    this.instruments["TIC-701"].pv = this.instruments["TIC-701"].sp || 70.0;
+    this.instruments["TIC-702"].pv = this.instruments["TIC-702"].sp || 75.0;
     this.equipment["R-701"].pip.basicityRatioPercent = specRes.basicityPercent;
     this.equipment["R-701"].pip.kegginAlBFraction = specRes.al_b_keggin_al13 / 100;
     this.equipment["R-702"].pip.kegginAl13ActivePercent = specRes.al_b_keggin_al13;
 
-    setStreamMass("701", plpOut);
-    setStreamMass("702", caDosing);
-    for (const id of ["703", "704", "705", "706", "707", "708", "709", "710"]) {
-      setStreamMass(id, specRes.productFlowKgH);
+    setStreamMass("701", plpOut, rTemp, leachRes.plpComp);
+    setStreamMass("702", caDosing, 32.0);
+    for (const id of ["703", "704", "705", "706"]) {
+      setStreamMass(id, specRes.productFlowKgH, this.instruments["TIC-701"].pv, specRes.r701Comp);
     }
-
-    const s710 = this.getStream("710");
-    if (s710) {
-      s710.comp.Basicity_Ratio = specRes.basicityPercent / 100;
-      s710.comp.Keggin_Al13_Fraction = specRes.al_b_keggin_al13 / 100;
+    for (const id of ["707", "708"]) {
+      setStreamMass(id, specRes.productFlowKgH, this.instruments["TIC-702"].pv, specRes.productComp);
     }
+    for (const id of ["709", "710"]) {
+      setStreamMass(id, specRes.productFlowKgH, 30.0, specRes.productComp);
+    }
+    setStreamMass("7010", 9351.300 * u, 28.0);
+    setStreamMass("7011", 9351.300 * u, 42.0);
 
     // -------------------------------------------------------------
     // 5. Equipment FSM & SIS Safety Interlock Verification
@@ -680,10 +715,11 @@ export class SimulationEngine {
     }
 
     // -------------------------------------------------------------
-    // 6. Realistic Gaussian Sensor Noise Injection
+    // 6. Realistic Gaussian Sensor Noise (non-cumulative on set-anchored loops)
     // -------------------------------------------------------------
+    const anchoredTags = new Set(["FFIC-601", "TIC-701", "TIC-702", "FIC-202", "TIC-201", "TIC-202", "pHIC-701"]);
     for (const tag of Object.values(this.instruments)) {
-      if (tag.limits) {
+      if (tag.limits && !anchoredTags.has(tag.tag)) {
         const noise = (Math.random() - 0.5) * (tag.limits.high - tag.limits.low) * 0.001;
         tag.pv = Number((tag.pv + noise).toFixed(2));
       }
@@ -803,24 +839,40 @@ export class SimulationEngine {
         : 100;
       eq.edt.healthIndex = Number((wearIndex * 0.4 + vibIndex * 0.4 + thermalIndex * 0.2).toFixed(1));
 
-      // 6. Product-in-Process (PiP) Twin Synchronization
+      // 6. Product-in-Process (PiP) Twin Synchronization & Live Nodal Mass + Energy Balance
       if (eq.pip) {
-        // Mass throughput scales with capacity utilization
-        const nominalThroughput = INITIAL_EQUIPMENT[tag]?.pip?.massThroughputKgH;
-        if (nominalThroughput) {
-          eq.pip.massThroughputKgH = Number((nominalThroughput * u).toFixed(1));
-        }
+        const inSum = (eq.inletStreams || []).reduce((acc, sid) => acc + (this.getStream(sid)?.massFlowKgH || 0), 0);
+        const outSum = (eq.outletStreams || []).reduce((acc, sid) => acc + (this.getStream(sid)?.massFlowKgH || 0), 0);
+        const denom = Math.max(inSum, outSum, 1e-6);
+        eq.pip.inletMassKgH = Number(inSum.toFixed(2));
+        eq.pip.outletMassKgH = Number(outSum.toFixed(2));
+        eq.pip.massBalanceErrorPct = inSum > 0 || outSum > 0
+          ? Number(((Math.abs(inSum - outSum) / denom) * 100).toFixed(2))
+          : 0.0;
+        eq.pip.massThroughputKgH = Number(inSum.toFixed(2));
 
-        // Real-time synchronization with process instrumentation
+        const hIn = (eq.inletStreams || []).reduce((acc, sid) => acc + (this.getStream(sid)?.enthalpyKw || 0), 0);
+        const hOut = (eq.outletStreams || []).reduce((acc, sid) => acc + (this.getStream(sid)?.enthalpyKw || 0), 0);
+        const qBase = INITIAL_EQUIPMENT[tag]?.pip?.heatDutyKw || 0.0;
+        const wBase = INITIAL_EQUIPMENT[tag]?.pip?.shaftWorkKw || 0.0;
+        const qDuty = qBase * u;
+        const wShaft = wBase * u;
+        eq.pip.inletEnthalpyKw = Number(hIn.toFixed(2));
+        eq.pip.outletEnthalpyKw = Number(hOut.toFixed(2));
+        eq.pip.heatDutyKw = Number(qDuty.toFixed(2));
+        eq.pip.shaftWorkKw = Number(wShaft.toFixed(2));
+        eq.pip.energyBalanceErrorKw = Number(Math.abs((hIn + qDuty + wShaft) - hOut).toFixed(2));
+
+        // Real-time synchronization with process instrumentation (fixed TIC-605/TIC-606 tags)
         if (tag === "RK-201" && this.instruments["TIC-201"]) {
           eq.pip.processTempC = this.instruments["TIC-201"].pv;
           eq.pip.burningZoneTempC = this.instruments["TIC-201"].pv;
-        } else if (tag === "R-601" && this.instruments["TIC-601"]) {
-          eq.pip.processTempC = this.instruments["TIC-601"].pv;
-          eq.pip.operatingTempC = this.instruments["TIC-601"].pv;
-        } else if (tag === "R-602" && this.instruments["TIC-602"]) {
-          eq.pip.processTempC = this.instruments["TIC-602"].pv;
-          eq.pip.operatingTempC = this.instruments["TIC-602"].pv;
+        } else if (tag === "R-601" && this.instruments["TIC-605"]) {
+          eq.pip.processTempC = this.instruments["TIC-605"].pv;
+          eq.pip.operatingTempC = this.instruments["TIC-605"].pv;
+        } else if (tag === "R-602" && this.instruments["TIC-606"]) {
+          eq.pip.processTempC = this.instruments["TIC-606"].pv;
+          eq.pip.operatingTempC = this.instruments["TIC-606"].pv;
         } else if (tag === "R-701" && this.instruments["TIC-701"]) {
           eq.pip.processTempC = this.instruments["TIC-701"].pv;
           eq.pip.operatingTempC = this.instruments["TIC-701"].pv;

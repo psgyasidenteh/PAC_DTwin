@@ -38,10 +38,10 @@ export class GhanaEsgEngine {
 
   // Calculate live ESG compliance state from plant telemetry
   calculateEsgMetrics({
-    pacProductKgH = 2045.0,
-    fuelGasKgH = 329.25,
+    pacProductKgH = 3580.29,
+    fuelGasKgH = 471.71,
     powerKw = 150.0,
-    hclFeedKgH = 2285.0,
+    hclFeedKgH = 1800.0,
     cemsParticulates = 12.4,
     cemsSo2 = 18.2,
     cemsHcl = 4.6,

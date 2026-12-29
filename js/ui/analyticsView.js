@@ -971,18 +971,23 @@ export class AnalyticsView {
   renderEconomics() {
     const s101 = this.engine.getStream("101");
     const s201 = this.engine.getStream("201");
+    const s502 = this.engine.getStream("502");
+    const s601 = this.engine.getStream("601");
+    const s702 = this.engine.getStream("702");
     const s710 = this.engine.getStream("710");
-    const hclKgH = (s101 ? s101.massFlowKgH : 755.99) * (this.engine.instruments["FFIC-601"] ? this.engine.instruments["FFIC-601"].pv : 3.02);
-    const caAluminate = (this.engine.equipment["R-701"] && this.engine.equipment["R-701"].pip) ? this.engine.equipment["R-701"].pip.caDosingRateKgH : 650.0;
-    const bauxiteKgH = s101 ? s101.massFlowKgH : 755.99;
-    const fuelGasKgH = s201 ? s201.massFlowKgH : 329.25;
-    const pacKgH = s710 ? s710.massFlowKgH : 2045.0;
+    const hclKgH = s601 ? s601.massFlowKgH : 1800.0;
+    const caAluminate = s702 ? s702.massFlowKgH : 687.215;
+    const bauxiteKgH = s101 ? s101.massFlowKgH : 755.987;
+    const fuelGasKgH = s201 ? s201.massFlowKgH : 471.713;
+    const processWaterKgH = s502 ? s502.massFlowKgH : 833.333;
+    const pacKgH = s710 ? s710.massFlowKgH : 3580.285;
 
     const liveEcon = this.econEngine.calculateLiveEconomics({
       bauxiteFeedKgH: bauxiteKgH,
       hclFeedKgH: hclKgH,
       caAluminateKgH: caAluminate,
       fuelGasKgH: fuelGasKgH,
+      processWaterKgH: processWaterKgH,
       pacProductKgH: pacKgH,
       powerKw: 150.0
     });

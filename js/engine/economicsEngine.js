@@ -182,12 +182,12 @@ export class EconomicsEngine {
   // =========================================================================
   calculateLiveEconomics({
     bauxiteFeedKgH = 755.99,
-    hclFeedKgH = 2285.0,
-    caAluminateKgH = 650.0,
-    fuelGasKgH = 329.25,
+    hclFeedKgH = 1800.0,
+    caAluminateKgH = 687.22,
+    fuelGasKgH = 471.71,
     processWaterKgH = 833.33,
     coolingWaterM3H = 40.0,
-    pacProductKgH = 2045.0,
+    pacProductKgH = 3580.29,
     powerKw = 150.0,
     customPrices = null
   }) {

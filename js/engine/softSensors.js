@@ -92,7 +92,7 @@ export class SoftSensorModule {
       name: "Solids Bed Core Peak Burning Temperature",
       area: 200,
       units: "°C",
-      targetNominal: 850.0,
+      targetNominal: 870.0,
       description: "1D axial radiative/convective heat solver estimating peak core bed temperature at x = 16.5m inside refractory (unreachable by optical pyrometer).",
       measTag: "TIC-201",
       measUnit: "°C",
@@ -100,7 +100,7 @@ export class SoftSensorModule {
       ekf: new ExtendedKalmanFilter({
         stateDimension: 1,
         measDimension: 1,
-        initialState: [850.0],
+        initialState: [870.0],
         initialCovariance: [[2.0]],
         processNoise: [[0.02]],
         measurementNoise: [[1.5]],
@@ -296,7 +296,7 @@ export class SoftSensorModule {
       name: "In-Situ Al2O3 Digestion Conversion (X_total)",
       area: 600,
       units: "%",
-      targetNominal: 88.4,
+      targetNominal: 99.1,
       description: "Shrinking Core Model (SCM) & CSTR thermal balance reconstructing cumulative gibbsite leaching conversion across R-601/R-602.",
       measTag: "TIC-605",
       measUnit: "°C",
@@ -304,14 +304,14 @@ export class SoftSensorModule {
       ekf: new ExtendedKalmanFilter({
         stateDimension: 1,
         measDimension: 1,
-        initialState: [88.4],
+        initialState: [99.1],
         initialCovariance: [[0.8]],
         processNoise: [[0.01]],
         measurementNoise: [[0.3]],
         stateTransitionFn: (x, u, dt) => [x[0]],
         measurementFn: (x) => {
-          // Heat release is proportional to reaction conversion: deltaH = -89.8 kJ/mol
-          return [120.0 + (x[0] - 88.4) * 0.4];
+          // Heat release is proportional to reaction conversion
+          return [120.0 + (x[0] - 99.1) * 0.4];
         },
         measurementJacobianFn: (x) => [[0.4]]
       })
@@ -445,7 +445,7 @@ export class SoftSensorModule {
     this.updateSingleSensor("SS-102", rawLic103, dt);
 
     // 2. Update Area 200
-    const rawTic201 = inst["TIC-201"] ? inst["TIC-201"].pv : 850.0;
+    const rawTic201 = inst["TIC-201"] ? inst["TIC-201"].pv : 870.0;
     this.updateSingleSensor("SS-201", rawTic201, dt);
 
     const rawTic202 = inst["TIC-202"] ? inst["TIC-202"].pv : 420.0;
@@ -562,10 +562,10 @@ export class SoftSensorModule {
    * Backward-compatible helper for legacy consumers
    */
   getEstimates() {
-    const s601 = this.sensors["SS-601"]?.lastEst || 88.4;
+    const s601 = this.sensors["SS-601"]?.lastEst || 99.1;
     const s602 = this.sensors["SS-602"]?.lastEst || 3.42;
     const s701 = this.sensors["SS-701"]?.lastEst || 48.5;
-    const s201 = this.sensors["SS-201"]?.lastEst || 850.0;
+    const s201 = this.sensors["SS-201"]?.lastEst || 870.0;
     const s603 = this.sensors["SS-603"]?.lastEst || 2.45;
 
     return {

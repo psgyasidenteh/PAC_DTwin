@@ -10,13 +10,13 @@ import { SoftSensorModule } from './engine/softSensors.js?v=2.4.1';
 import { EconomicsEngine } from './engine/economicsEngine.js?v=2.4.1';
 import { GhanaEsgEngine } from './engine/ghanaEsgEngine.js?v=2.4.1';
 
-import { PfdRenderer } from './ui/pfdRenderer.js?v=3.0.0';
-import { PidRenderer } from './ui/pidRenderer.js?v=3.0.0';
-import { FaceplateModal } from './ui/faceplateModal.js?v=3.0.0';
-import { FeedControlsModal } from './ui/feedControlsModal.js?v=3.0.0';
-import { InspectorDrawer } from './ui/inspectorDrawer.js?v=3.0.0';
-import { AnalyticsView } from './ui/analyticsView.js?v=3.0.0';
-import { TooltipManager } from './ui/tooltipManager.js?v=3.0.0';
+import { PfdRenderer } from './ui/pfdRenderer.js?v=3.2.0';
+import { PidRenderer } from './ui/pidRenderer.js?v=3.2.0';
+import { FaceplateModal } from './ui/faceplateModal.js?v=3.2.0';
+import { FeedControlsModal } from './ui/feedControlsModal.js?v=3.2.0';
+import { InspectorDrawer } from './ui/inspectorDrawer.js?v=3.2.0';
+import { AnalyticsView } from './ui/analyticsView.js?v=3.2.0';
+import { TooltipManager } from './ui/tooltipManager.js?v=3.2.0';
 
 class DigitalTwinApp {
   constructor() {
@@ -305,14 +305,18 @@ class DigitalTwinApp {
     if (aluminaConvEl && r602) aluminaConvEl.textContent = (r602.pip.cumulativeAluminaConversion * 100).toFixed(1);
     if (kegginAl13El && r701) kegginAl13El.textContent = (r701.pip.kegginAlBFraction * 100).toFixed(1);
 
-    // Compute live economics
-    const hclKgH = (s101 ? s101.massFlowKgH : 755.99) * instruments["FFIC-601"].pv;
+    // Compute live economics directly from reconciled Aspen streams
+    const s201 = streams.find(s => s.id === "201");
+    const s502 = streams.find(s => s.id === "502");
+    const s601 = streams.find(s => s.id === "601");
+    const s702 = streams.find(s => s.id === "702");
     const econ = this.econEngine.calculate({
-      bauxiteFeedKgH: s101 ? s101.massFlowKgH : 755.99,
-      hclFeedKgH: hclKgH,
-      caAluminateKgH: equipment["R-701"].pip.caDosingRateKgH,
-      fuelGasKgH: instruments["FIC-202"].pv,
-      pacProductKgH: s710 ? s710.massFlowKgH : 2045.0
+      bauxiteFeedKgH: s101 ? s101.massFlowKgH : 755.987,
+      hclFeedKgH: s601 ? s601.massFlowKgH : 1800.0,
+      caAluminateKgH: s702 ? s702.massFlowKgH : 687.215,
+      fuelGasKgH: s201 ? s201.massFlowKgH : 471.713,
+      processWaterKgH: s502 ? s502.massFlowKgH : 833.333,
+      pacProductKgH: s710 ? s710.massFlowKgH : 3580.285
     });
 
     if (unitCostEl) {

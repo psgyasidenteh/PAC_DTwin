@@ -3,14 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PAC D-Twin | 3D Industrial Plant Digital Twin</title>
+  <title>PAC D-Twin | 3D Industrial Plant Digital Twin (1:1 Metric)</title>
+  <link rel="preconnect" href="https://esm.sh" crossorigin />
+  <link rel="modulepreload" href="https://esm.sh/three@0.160.0" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles/scada-tokens.css?v=3.0.0" />
-  <link rel="stylesheet" href="styles/layout.css?v=3.0.0" />
-  <link rel="stylesheet" href="styles/components.css?v=3.0.0" />
+  <link rel="stylesheet" href="styles/scada-tokens.css?v=3.2.0" />
+  <link rel="stylesheet" href="styles/layout.css?v=3.2.0" />
+  <link rel="stylesheet" href="styles/components.css?v=3.2.0" />
 
   <style>
     body {
@@ -209,6 +211,48 @@
       white-space: nowrap;
       user-select: none;
     }
+
+    #plant3d-loader {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 40;
+      transition: opacity 0.25s ease;
+    }
+
+    .loader-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #171a20;
+    }
+
+    .loader-bar-track {
+      width: 260px;
+      height: 3px;
+      background: #e5e5e5;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    #loader-bar-fill {
+      width: 8%;
+      height: 100%;
+      background: #171a20;
+      transition: width 0.2s ease;
+    }
+
+    #loader-status-text {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #5c5e62;
+    }
   </style>
 </head>
 <body>
@@ -226,11 +270,12 @@
 
       <div class="plant3d-actions">
         <span class="hud-btn" id="kpi-3d-feed" style="cursor: default; font-family: var(--font-mono); font-size: 11px;">Feed: 756.0 kg/h</span>
-        <span class="hud-btn" id="kpi-3d-kiln" style="cursor: default; font-family: var(--font-mono); font-size: 11px;">Kiln: 850.0 &deg;C</span>
-        <span class="hud-btn" id="kpi-3d-pac" style="cursor: default; font-family: var(--font-mono); font-size: 11px;">PAC Out: 2185.9 kg/h</span>
+        <span class="hud-btn" id="kpi-3d-kiln" style="cursor: default; font-family: var(--font-mono); font-size: 11px;">Kiln: 870.0 &deg;C</span>
+        <span class="hud-btn" id="kpi-3d-pac" style="cursor: default; font-family: var(--font-mono); font-size: 11px;">PAC Out: 3,580.3 kg/h</span>
         <button class="hud-btn active" id="btn-toggle-isolate">Isolate Area: ON</button>
         <button class="hud-btn active" id="btn-toggle-hsse">HSSE Layer: ON</button>
         <button class="hud-btn active" id="btn-toggle-labels">Labels: ON</button>
+        <button class="hud-btn" id="btn-quality">Quality: Balanced</button>
         <button class="hud-btn" id="btn-sky-mode">Sun: Daylight</button>
         <button class="hud-btn" id="btn-global-wiremesh">Shells: Solid (Real-Life)</button>
         <button class="hud-btn primary" id="btn-sim-run">Sim: RUNNING</button>
@@ -239,6 +284,13 @@
 
     <div id="plant3d-viewport-wrap">
       <div id="plant3d-viewport"></div>
+
+      <!-- Minimalist Progressive Boot Overlay -->
+      <div id="plant3d-loader">
+        <div class="loader-title">PAC D-TWIN &bull; 1:1 METRIC 3D PLANT</div>
+        <div class="loader-bar-track"><div id="loader-bar-fill"></div></div>
+        <div id="loader-status-text">Initializing 3D environment&hellip;</div>
+      </div>
 
       <!-- Selected Equipment Quick Bar (for per-unit Blender Wiremesh Shell toggle) -->
       <div class="plant3d-selected-bar" id="selected-unit-bar">
@@ -275,13 +327,14 @@
           <button class="hud-btn" data-cam="area600">Area 600 (Leaching)</button>
           <button class="hud-btn" data-cam="area700">Area 700 (PAC &amp; Dispatch)</button>
         </div>
-        <div class="plant3d-hud-row" style="font-size: 10px; color: #64748b; font-family: var(--font-mono);">
-          Left-drag: Orbit &bull; Right-drag: Pan &bull; Scroll: Zoom &bull; Click unit/pipe: Inspect &amp; Toggle Wiremesh Shell
+        <div class="plant3d-hud-row" style="font-size: 10px; color: #64748b; font-family: var(--font-mono); justify-content: space-between; width: 100%;">
+          <span>1:1 Metric Scale &bull; Aspen V14 &bull; Keys: 0-7 Views, W Wiremesh, L Labels, H HSSE, I Isolate</span>
+          <span id="perf-3d-readout" style="color: #171a20; font-weight: 600;">-- FPS &bull; -- draws</span>
         </div>
       </div>
     </div>
   </div>
 
-  <script type="module" src="js/plant3dMain.js?v=2.6.1"></script>
+  <script type="module" src="js/plant3dMain.js?v=4.0.0"></script>
 </body>
 </html>

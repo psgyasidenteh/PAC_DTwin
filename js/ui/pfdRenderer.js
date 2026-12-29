@@ -6,7 +6,7 @@
  */
 
 import { IsoEquipmentSymbols } from './isoEquipmentSymbols.js';
-import { PipSymbols } from './pipSymbols.js?v=3.0.0';
+import { PipSymbols } from './pipSymbols.js?v=3.2.0';
 
 export class PfdRenderer {
   constructor(containerId, engine, onSelectStream, onSelectEquipment) {
@@ -36,6 +36,7 @@ export class PfdRenderer {
         <div><strong>Spec:</strong> ${s.lineSpec || 'N/A'}</div>
         <div><strong>Flow:</strong> ${s.massFlowKgH ? s.massFlowKgH.toFixed(1) : '—'} kg/h (${s.volFlowM3H ? s.volFlowM3H.toFixed(2) + ' m³/h' : ''})</div>
         <div><strong>Temp / Press:</strong> ${s.temperatureC ? s.temperatureC.toFixed(1) : '—'} °C / ${s.pressureBara ? s.pressureBara.toFixed(2) : '—'} bara</div>
+        <div><strong>Enthalpy (H):</strong> ${s.enthalpyKw !== undefined ? s.enthalpyKw.toFixed(2) : '—'} kW</div>
         <div><strong>Route:</strong> ${s.fromUnit || 'Plant Boundary'} &rarr; ${s.toUnit || 'Next Area'}</div>
         ${compText ? `<div><strong>Major:</strong> ${compText}</div>` : ''}
         <div style="color: var(--color-cyan); margin-top: 4px; font-size: 10px;">&bull; Click to inspect stream in side drawer</div>
@@ -70,10 +71,10 @@ export class PfdRenderer {
     // =========================================================================
     const crusher = IsoEquipmentSymbols.renderCrusher({ tag: 'CR-101', name: 'Jaw Crusher', x: 95, y: 125 });
     const dayBin = IsoEquipmentSymbols.renderSilo({ tag: 'BN-101', name: 'Bauxite Day Bin', x: 225, y: 105, level: 75 });
-    const kiln = IsoEquipmentSymbols.renderRotaryKiln({ tag: 'RK-201', name: 'Rotary Calciner (850°C)', x: 385, y: 170, tempC: 850 });
-    const cyclone = IsoEquipmentSymbols.renderCyclone({ tag: 'CY-301', name: 'Gas Cyclone', x: 730, y: 95 });
-    const baghouse = IsoEquipmentSymbols.renderBaghouse({ tag: 'BH-301', name: 'Pulse-Jet Baghouse', x: 860, y: 85, deltaP: 840 });
-    const scrubber = IsoEquipmentSymbols.renderScrubber({ tag: 'SC-301', name: 'Caustic Scrubber', x: 1020, y: 65 });
+    const kiln = IsoEquipmentSymbols.renderRotaryKiln({ tag: 'RK-201', name: 'Rotary Calciner (870°C)', x: 385, y: 170, tempC: 870 });
+    const cyclone = IsoEquipmentSymbols.renderCyclone({ tag: 'CY-301', name: 'Gas Cyclone', x: 785, y: 95 });
+    const baghouse = IsoEquipmentSymbols.renderBaghouse({ tag: 'BH-301', name: 'Pulse-Jet Baghouse', x: 905, y: 85, deltaP: 250 });
+    const scrubber = IsoEquipmentSymbols.renderScrubber({ tag: 'SC-301', name: 'Caustic Scrubber', x: 1035, y: 65 });
     const magSep = IsoEquipmentSymbols.renderMagneticSeparator({ tag: 'MS-401', name: 'Magnetic Drum', x: 1345, y: 145 });
 
     // =========================================================================
@@ -91,10 +92,10 @@ export class PfdRenderer {
     const acidTank = IsoEquipmentSymbols.renderTank({ tag: 'TK-601', name: '32% HCl Storage', x: 965, y: 615, level: 82 });
 
     const hopper = IsoEquipmentSymbols.renderSilo({ tag: 'H-701', name: 'Aluminate Hopper', x: 1135, y: 430, level: 65 });
-    const r701 = IsoEquipmentSymbols.renderCstrReactor({ tag: 'R-701', name: 'Basification Reactor', x: 1135, y: 565, tempC: 85, level: 80 });
-    const r702 = IsoEquipmentSymbols.renderCstrReactor({ tag: 'R-702', name: 'Maturation (Al13)', x: 1265, y: 565, tempC: 60, level: 85 });
+    const r701 = IsoEquipmentSymbols.renderCstrReactor({ tag: 'R-701', name: 'Basification Reactor', x: 1135, y: 565, tempC: 70, level: 80 });
+    const r702 = IsoEquipmentSymbols.renderCstrReactor({ tag: 'R-702', name: 'Maturation (Al13)', x: 1265, y: 565, tempC: 75, level: 85 });
     const cooler = IsoEquipmentSymbols.renderCooler({ tag: 'E-701', name: 'Product Cooler', x: 1385, y: 590 });
-    const pacTank = IsoEquipmentSymbols.renderTank({ tag: 'TK-702', name: 'Finished PAC (30kt/a)', x: 1495, y: 555, level: 88 });
+    const pacTank = IsoEquipmentSymbols.renderTank({ tag: 'TK-702', name: 'Finished PAC (3,580 kg/h)', x: 1495, y: 555, level: 88 });
 
     // Exact Nozzle Coordinates for Crisp Orthogonal Snapping
     const nCR = crusher.nozzles;
@@ -234,23 +235,34 @@ export class PfdRenderer {
               <!-- S202: Combustion Air -> Kiln Burner -->
               <path d="M 645 206 L ${nRK.burnerIn.x} ${nRK.burnerIn.y}" class="pipeline pipe-process-water interactive-stream" style="stroke: #38bdf8;" ${this.getStreamTooltipAttrs("202")} stroke-width="3" marker-end="url(#arrow-cyan)" />
 
-              <!-- S203: Hot Kiln Exhaust -> Cyclone CY-301 -->
-              <path d="M ${nRK.flueGasOut.x} ${nRK.flueGasOut.y} L ${nRK.flueGasOut.x} 115 L ${nCY.gasIn.x} ${nCY.gasIn.y}" class="pipeline pipe-flue-gas interactive-stream" ${this.getStreamTooltipAttrs("203")} stroke-width="4" marker-end="url(#arrow-gas)" />
-              <path d="M ${nRK.flueGasOut.x} ${nRK.flueGasOut.y} L ${nRK.flueGasOut.x} 115 L ${nCY.gasIn.x} ${nCY.gasIn.y}" class="pipeline-flow pipe-flue-gas" stroke-width="4" />
+              <!-- S203: Hot Kiln Exhaust -> Gas Cooler/Condenser CL-301 -->
+              <path d="M ${nRK.flueGasOut.x} ${nRK.flueGasOut.y} L ${nRK.flueGasOut.x} 115 L 690 115 L 690 132" class="pipeline pipe-flue-gas interactive-stream" ${this.getStreamTooltipAttrs("203")} stroke-width="4" marker-end="url(#arrow-gas)" />
+              <path d="M ${nRK.flueGasOut.x} ${nRK.flueGasOut.y} L ${nRK.flueGasOut.x} 115 L 690 115 L 690 132" class="pipeline-flow pipe-flue-gas" stroke-width="4" />
+
+              <!-- S3012: CL-301 Bottom Condensate Drain (CONDENSA 153.2 kg/h) -->
+              <path d="M 714 198 L 714 268 L 760 268" class="pipeline interactive-stream" style="stroke: #0284c7;" ${this.getStreamTooltipAttrs("3012")} stroke-width="3" marker-end="url(#arrow-effluent)" />
+              ${PipSymbols.use('pip-drain', 738, 268, { scale: 0.34 })}
+
+              <!-- S302: Cooled Dry Flue Gas CL-301 -> Cyclone CY-301 -->
+              <path d="M 738 158 L 760 158 L 760 ${nCY.gasIn.y} L ${nCY.gasIn.x} ${nCY.gasIn.y}" class="pipeline pipe-flue-gas interactive-stream" ${this.getStreamTooltipAttrs("302")} stroke-width="4" marker-end="url(#arrow-gas)" />
+              <path d="M 738 158 L 760 158 L 760 ${nCY.gasIn.y} L ${nCY.gasIn.x} ${nCY.gasIn.y}" class="pipeline-flow pipe-flue-gas" stroke-width="4" />
 
               <!-- S303: CY-301 Clean Vortex -> Baghouse BH-301 -->
-              <path d="M ${nCY.cleanGasOut.x} ${nCY.cleanGasOut.y} L ${nCY.cleanGasOut.x} 75 L 835 75 L 835 ${nBH.gasIn.y} L ${nBH.gasIn.x} ${nBH.gasIn.y}" class="pipeline pipe-flue-gas interactive-stream" ${this.getStreamTooltipAttrs("303")} stroke-width="4" marker-end="url(#arrow-gas)" />
-              <path d="M ${nCY.cleanGasOut.x} ${nCY.cleanGasOut.y} L ${nCY.cleanGasOut.x} 75 L 835 75 L 835 ${nBH.gasIn.y} L ${nBH.gasIn.x} ${nBH.gasIn.y}" class="pipeline-flow pipe-flue-gas" stroke-width="4" />
+              <path d="M ${nCY.cleanGasOut.x} ${nCY.cleanGasOut.y} L ${nCY.cleanGasOut.x} 75 L 880 75 L 880 ${nBH.gasIn.y} L ${nBH.gasIn.x} ${nBH.gasIn.y}" class="pipeline pipe-flue-gas interactive-stream" ${this.getStreamTooltipAttrs("303")} stroke-width="4" marker-end="url(#arrow-gas)" />
+              <path d="M ${nCY.cleanGasOut.x} ${nCY.cleanGasOut.y} L ${nCY.cleanGasOut.x} 75 L 880 75 L 880 ${nBH.gasIn.y} L ${nBH.gasIn.x} ${nBH.gasIn.y}" class="pipeline-flow pipe-flue-gas" stroke-width="4" />
+
+              <!-- S3015: Pulse-Jet Instrument Air -> Baghouse BH-301 -->
+              <path d="M 940 50 L 940 85" class="pipeline pipe-process-water interactive-stream" style="stroke: #38bdf8;" ${this.getStreamTooltipAttrs("3015")} stroke-width="2.5" stroke-dasharray="4,2" marker-end="url(#arrow-cyan)" />
 
               <!-- S304: CY-301 Knockout Dust -->
-              <path d="M ${nCY.dustOut.x} ${nCY.dustOut.y} L ${nCY.dustOut.x} 230 L 725 230" class="pipeline pipe-calcined-solids interactive-stream" ${this.getStreamTooltipAttrs("304")} stroke-width="2.5" stroke-dasharray="4,2" marker-end="url(#arrow-calcined)" />
+              <path d="M ${nCY.dustOut.x} ${nCY.dustOut.y} L ${nCY.dustOut.x} 230 L 775 230" class="pipeline pipe-calcined-solids interactive-stream" ${this.getStreamTooltipAttrs("304")} stroke-width="2.5" stroke-dasharray="4,2" marker-end="url(#arrow-calcined)" />
 
               <!-- S305: BH-301 Clean Plenum -> Scrubber SC-301 -->
-              <path d="M ${nBH.cleanGasOut.x} ${nBH.cleanGasOut.y} L ${nBH.cleanGasOut.x} 62 L 995 62 L 995 ${nSC.gasIn.y} L ${nSC.gasIn.x} ${nSC.gasIn.y}" class="pipeline pipe-flue-gas interactive-stream" ${this.getStreamTooltipAttrs("305")} stroke-width="4" marker-end="url(#arrow-gas)" />
-              <path d="M ${nBH.cleanGasOut.x} ${nBH.cleanGasOut.y} L ${nBH.cleanGasOut.x} 62 L 995 62 L 995 ${nSC.gasIn.y} L ${nSC.gasIn.x} ${nSC.gasIn.y}" class="pipeline-flow pipe-flue-gas" stroke-width="4" />
+              <path d="M ${nBH.cleanGasOut.x} ${nBH.cleanGasOut.y} L ${nBH.cleanGasOut.x} 62 L 1010 62 L 1010 ${nSC.gasIn.y} L ${nSC.gasIn.x} ${nSC.gasIn.y}" class="pipeline pipe-flue-gas interactive-stream" ${this.getStreamTooltipAttrs("305")} stroke-width="4" marker-end="url(#arrow-gas)" />
+              <path d="M ${nBH.cleanGasOut.x} ${nBH.cleanGasOut.y} L ${nBH.cleanGasOut.x} 62 L 1010 62 L 1010 ${nSC.gasIn.y} L ${nSC.gasIn.x} ${nSC.gasIn.y}" class="pipeline-flow pipe-flue-gas" stroke-width="4" />
 
               <!-- S306: BH-301 Recovered Dust -->
-              <path d="M ${nBH.dustOut.x} ${nBH.dustOut.y} L ${nBH.dustOut.x} 230 L 945 230" class="pipeline pipe-calcined-solids interactive-stream" ${this.getStreamTooltipAttrs("306")} stroke-width="2.5" stroke-dasharray="4,2" marker-end="url(#arrow-calcined)" />
+              <path d="M ${nBH.dustOut.x} ${nBH.dustOut.y} L ${nBH.dustOut.x} 230 L 980 230" class="pipeline pipe-calcined-solids interactive-stream" ${this.getStreamTooltipAttrs("306")} stroke-width="2.5" stroke-dasharray="4,2" marker-end="url(#arrow-calcined)" />
 
               <!-- S3013: Scrubber Water Supply (ASME Green) -->
               <path d="M 1140 ${nSC.liquidIn.y} L ${nSC.liquidIn.x} ${nSC.liquidIn.y}" class="pipeline interactive-stream" style="stroke: #16a34a;" ${this.getStreamTooltipAttrs("3013")} stroke-width="3" marker-end="url(#arrow-water)" />
@@ -350,6 +362,15 @@ export class PfdRenderer {
               ${crusher.svg}
               ${dayBin.svg}
               ${kiln.svg}
+              <!-- CL-301 Gas Cooler & Condenser (Area 300) -->
+              <g class="equipment-group status-running" data-tag="CL-301" transform="translate(690, 132)" style="cursor: pointer;">
+                <rect x="0" y="0" width="48" height="66" rx="4" fill="#ffffff" stroke="#171a20" stroke-width="2" />
+                <line x1="14" y1="10" x2="14" y2="56" stroke="#0284c7" stroke-width="2" stroke-dasharray="3,2" />
+                <line x1="34" y1="10" x2="34" y2="56" stroke="#0284c7" stroke-width="2" stroke-dasharray="3,2" />
+                <text x="24" y="32" text-anchor="middle" fill="#171a20" font-size="9.5" font-weight="700" font-family="var(--font-mono)">CL-301</text>
+                <text x="24" y="46" text-anchor="middle" fill="#5c5e62" font-size="6.8" font-family="var(--font-mono)">30°C</text>
+                <text x="24" y="-6" text-anchor="middle" fill="#171a20" font-size="8.5" font-weight="700" font-family="var(--font-display)">Gas Cooler</text>
+              </g>
               ${cyclone.svg}
               ${baghouse.svg}
               ${scrubber.svg}
@@ -378,10 +399,13 @@ export class PfdRenderer {
               ${this.renderStreamBadge("201", 615, 295)}
               ${this.renderStreamBadge("202", 625, 190)}
               ${this.renderStreamBadge("203", 550, 115)}
-              ${this.renderStreamBadge("303", 805, 75)}
-              ${this.renderStreamBadge("304", 745, 230)}
-              ${this.renderStreamBadge("305", 955, 62)}
-              ${this.renderStreamBadge("306", 925, 230)}
+              ${this.renderStreamBadge("3012", 714, 240)}
+              ${this.renderStreamBadge("302", 760, 148)}
+              ${this.renderStreamBadge("303", 848, 75)}
+              ${this.renderStreamBadge("3015", 940, 50)}
+              ${this.renderStreamBadge("304", 795, 230)}
+              ${this.renderStreamBadge("305", 990, 62)}
+              ${this.renderStreamBadge("306", 965, 230)}
               ${this.renderStreamBadge("3013", 1120, 82)}
               ${this.renderStreamBadge("3014", 1115, 245)}
               ${this.renderStreamBadge("310", 1110, 22)}
@@ -603,6 +627,10 @@ export class PfdRenderer {
     const equipmentMap = {
       'CR-101': 'CR-101',
       'RK-201': 'RK-201',
+      'CL-301': 'CL-301',
+      'CY-301': 'CY-301',
+      'BH-301': 'BH-301',
+      'SC-301': 'SC-301',
       'MS-401': 'MS-401',
       'ML-501': 'ML-501',
       'P-501': 'P-501',

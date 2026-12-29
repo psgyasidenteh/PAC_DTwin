@@ -69,6 +69,16 @@ const PARAM_META = {
   plateCount: { label: 'Plate Count', dec: 0 },
   // PiP keys
   massThroughputKgH: { label: 'Mass Throughput', unit: 'kg/h', dec: 1 },
+  inletMassKgH: { label: 'Total Inlet Mass', unit: 'kg/h', dec: 2 },
+  outletMassKgH: { label: 'Total Outlet Mass', unit: 'kg/h', dec: 2 },
+  massBalanceErrorPct: { label: 'Balance Error', unit: '%', dec: 2 },
+  heatDutyKw: { label: 'Heat Duty (Q)', unit: 'kW', dec: 2 },
+  exchangerDutyKw: { label: 'HX Heat Transfer', unit: 'kW', dec: 2 },
+  shaftWorkKw: { label: 'Shaft Work (W)', unit: 'kW', dec: 2 },
+  inletEnthalpyKw: { label: 'Inlet Enthalpy (H_in)', unit: 'kW', dec: 2 },
+  outletEnthalpyKw: { label: 'Outlet Enthalpy (H_out)', unit: 'kW', dec: 2 },
+  energyBalanceErrorKw: { label: 'Energy Error', unit: 'kW', dec: 2 },
+  reactorVolumeM3: { label: 'Reactor Volume', unit: 'm³', dec: 3 },
   processTempC: { label: 'Process Temp', unit: '°C', dec: 1 },
   processPressureBara: { label: 'Process Pressure', unit: 'bara', dec: 2 },
   operatingTempC: { label: 'Operating Temp', unit: '°C', dec: 1 },
@@ -250,7 +260,7 @@ export class InspectorDrawer {
             <div style="background: #f7f7f7; padding: 9px 10px; border-radius: 4px; border: 1px solid #e5e5e5;">
               <div style="font-size: 10px; color: #75777b; text-transform: uppercase; letter-spacing: 0.04em;">Density</div>
               <div style="font-size: 13.5px; font-weight: 700; color: #171a20; font-family: var(--font-mono); margin-top: 2px;">${stream.densityKgM3.toFixed(1)} kg/m³</div>
-              ${stream.enthalpyKw ? `<div style="font-size: 10px; color: #75777b; font-family: var(--font-mono); margin-top: 1px;">${stream.enthalpyKw.toFixed(1)} kW</div>` : ''}
+              <div id="insp-stream-enth" style="font-size: 10px; color: #75777b; font-family: var(--font-mono); margin-top: 1px;">${(stream.enthalpyKw ?? 0).toFixed(2)} kW</div>
             </div>
           </div>
         </div>
@@ -450,6 +460,14 @@ export class InspectorDrawer {
               <span class="insp-kpi-val" id="insp-pip-mass">${(pip.massThroughputKgH ?? 0).toFixed(1)} kg/h</span>
             </div>
             <div class="insp-kpi-row">
+              <span class="insp-kpi-label">Mass Balance</span>
+              <span class="insp-kpi-val" id="insp-pip-mbal" style="color: ${(pip.massBalanceErrorPct ?? 0) <= 0.1 ? '#127a48' : '#b45309'};">${(pip.inletMassKgH ?? pip.massThroughputKgH ?? 0).toFixed(1)} in / ${(pip.outletMassKgH ?? pip.massThroughputKgH ?? 0).toFixed(1)} out (${(pip.massBalanceErrorPct ?? 0).toFixed(2)}% diff)</span>
+            </div>
+            <div class="insp-kpi-row">
+              <span class="insp-kpi-label">Energy Balance</span>
+              <span class="insp-kpi-val" id="insp-pip-ebal" style="font-size: 11px; color: ${(pip.energyBalanceErrorKw ?? 0) <= 0.1 ? '#127a48' : '#b45309'};">${(pip.inletEnthalpyKw ?? 0).toFixed(1)} ${((pip.heatDutyKw ?? 0) + (pip.shaftWorkKw ?? 0)) >= 0 ? '+' : '−'} ${Math.abs((pip.heatDutyKw ?? 0) + (pip.shaftWorkKw ?? 0)).toFixed(1)} = ${(pip.outletEnthalpyKw ?? 0).toFixed(1)} kW (${(pip.energyBalanceErrorKw ?? 0).toFixed(2)} diff)</span>
+            </div>
+            <div class="insp-kpi-row">
               <span class="insp-kpi-label">Operating Conditions</span>
               <span class="insp-kpi-val" id="insp-pip-cond">${pip.processTempC !== undefined ? Number(pip.processTempC).toFixed(1) : '—'} °C &middot; ${pip.processPressureBara !== undefined ? Number(pip.processPressureBara).toFixed(2) : '—'} bara</span>
             </div>
@@ -573,8 +591,10 @@ export class InspectorDrawer {
       if (s) {
         const massEl = this.container.querySelector("#insp-stream-mass");
         const tempEl = this.container.querySelector("#insp-stream-temp");
+        const enthEl = this.container.querySelector("#insp-stream-enth");
         if (massEl) massEl.textContent = `${s.massFlowKgH.toFixed(2)} kg/h`;
         if (tempEl) tempEl.textContent = `${s.temperatureC.toFixed(1)} °C`;
+        if (enthEl) enthEl.textContent = `${(s.enthalpyKw ?? 0).toFixed(2)} kW`;
       }
     } else if (this.currentData.type === 'equipment') {
       const eq = this.engine.equipment[this.currentData.id];
@@ -613,6 +633,21 @@ export class InspectorDrawer {
       const massEl = this.container.querySelector("#insp-pip-mass");
       if (massEl && pip.massThroughputKgH !== undefined) massEl.textContent = `${pip.massThroughputKgH.toFixed(1)} kg/h`;
 
+      const mbalEl = this.container.querySelector("#insp-pip-mbal");
+      if (mbalEl && pip.inletMassKgH !== undefined && pip.outletMassKgH !== undefined) {
+        const err = pip.massBalanceErrorPct ?? 0;
+        mbalEl.textContent = `${pip.inletMassKgH.toFixed(1)} in / ${pip.outletMassKgH.toFixed(1)} out (${err.toFixed(2)}% diff)`;
+        mbalEl.style.color = err <= 0.1 ? '#127a48' : '#b45309';
+      }
+
+      const ebalEl = this.container.querySelector("#insp-pip-ebal");
+      if (ebalEl && pip.inletEnthalpyKw !== undefined && pip.outletEnthalpyKw !== undefined) {
+        const qw = (pip.heatDutyKw ?? 0) + (pip.shaftWorkKw ?? 0);
+        const eerr = pip.energyBalanceErrorKw ?? 0;
+        ebalEl.textContent = `${pip.inletEnthalpyKw.toFixed(1)} ${qw >= 0 ? '+' : '−'} ${Math.abs(qw).toFixed(1)} = ${pip.outletEnthalpyKw.toFixed(1)} kW (${eerr.toFixed(2)} diff)`;
+        ebalEl.style.color = eerr <= 0.1 ? '#127a48' : '#b45309';
+      }
+
       const condEl = this.container.querySelector("#insp-pip-cond");
       if (condEl && pip.processTempC !== undefined && pip.processPressureBara !== undefined) {
         condEl.textContent = `${Number(pip.processTempC).toFixed(1)} °C · ${Number(pip.processPressureBara).toFixed(2)} bara`;
@@ -635,5 +670,72 @@ export class InspectorDrawer {
         });
       }
     }
+  }
+
+  /**
+   * Renders a minimalist mechanical vendor datasheet card for auxiliary 3D plant units
+   * that are not part of the 26 primary Aspen simulation Dual-Twin records.
+   */
+  inspectVendorAsset(spec) {
+    if (!spec) return;
+    this.currentData = { type: 'vendor', id: spec.tag };
+
+    const streamPills = (spec.streams || []).map((sid) => `
+      <button class="insp-stream-pill" data-sid="${sid}" style="font-family: var(--font-mono); font-size: 11px; padding: 3px 8px; border-radius: 4px; border: 1px solid #d0d1d2; background: #f7f7f7; color: #171a20; cursor: pointer;">S-${sid}</button>
+    `).join('');
+
+    this.container.innerHTML = `
+      <div class="drawer-header">
+        <div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="padding: 2px 7px; border-radius: 4px; background: #171a20; color: #ffffff; font-family: var(--font-mono); font-weight: 700; font-size: 11.5px;">${spec.tag}</span>
+            <span class="drawer-title" style="font-size: 14px;">${spec.name}</span>
+          </div>
+          <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px; font-family: var(--font-mono);">
+            ${spec.area.toUpperCase()} &bull; 1:1 Vendor Mechanical Datasheet
+          </div>
+        </div>
+        <button class="faceplate-close" id="inspector-close-btn">&times;</button>
+      </div>
+      <div class="drawer-content">
+        <div class="control-card">
+          <span class="control-card-title">Engineering Specification</span>
+          <div style="display: grid; grid-template-columns: 1fr; gap: 8px; font-size: 12px;">
+            <div style="display:flex; justify-content:space-between; gap:12px; border-bottom:1px solid #ececec; padding-bottom:6px;">
+              <span style="color:#5c5e62;">Vendor Basis</span>
+              <span style="font-family:var(--font-mono); font-weight:600; color:#171a20; text-align:right;">${spec.vendorModel || '—'}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; gap:12px; border-bottom:1px solid #ececec; padding-bottom:6px;">
+              <span style="color:#5c5e62;">Design Standard</span>
+              <span style="font-family:var(--font-mono); font-weight:600; color:#171a20; text-align:right;">${spec.standard || '—'}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; gap:12px; border-bottom:1px solid #ececec; padding-bottom:6px;">
+              <span style="color:#5c5e62;">1:1 Dimensions</span>
+              <span style="font-family:var(--font-mono); font-weight:600; color:#171a20; text-align:right;">${spec.dimensionsText || '—'}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; gap:12px;">
+              <span style="color:#5c5e62;">Material (MOC)</span>
+              <span style="font-family:var(--font-mono); font-weight:600; color:#171a20; text-align:right;">${spec.moc || '—'}</span>
+            </div>
+          </div>
+        </div>
+        ${spec.notes ? `
+        <div class="control-card">
+          <span class="control-card-title">Design Notes</span>
+          <div style="font-size: 12px; line-height: 1.5; color: #393c41;">${spec.notes}</div>
+        </div>` : ''}
+        ${streamPills ? `
+        <div class="control-card">
+          <span class="control-card-title">Connected Streams</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px;">${streamPills}</div>
+        </div>` : ''}
+      </div>
+    `;
+
+    this.container.querySelector('#inspector-close-btn')?.addEventListener('click', () => this.close());
+    this.container.querySelectorAll('.insp-stream-pill').forEach((btn) => {
+      btn.addEventListener('click', () => this.inspectStream(btn.getAttribute('data-sid')));
+    });
+    this.open();
   }
 }

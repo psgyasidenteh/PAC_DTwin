@@ -29,6 +29,7 @@ P&ID/
 *.vsdx
 *.dwg
 *.mp4
+AspenPlusReport.txt
 
 # Editor & IDE settings
 .vscode/

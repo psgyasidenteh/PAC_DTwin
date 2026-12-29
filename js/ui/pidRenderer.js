@@ -6,7 +6,7 @@
  * Conforming to PIP PIC001, ISO 10628-2, DIN 28004, ISA-5.1 and IEC 62424.
  */
 
-import { PipSymbols } from './pipSymbols.js?v=3.0.0';
+import { PipSymbols } from './pipSymbols.js?v=3.2.0';
 
 export class PidRenderer {
   constructor(containerId, engine, onSelectInstrument, onSelectEquipment, onSelectStream) {
@@ -90,6 +90,7 @@ export class PidRenderer {
         <div><strong>Spec:</strong> ${s.lineSpec || 'N/A'}</div>
         <div><strong>Flow:</strong> ${s.massFlowKgH ? s.massFlowKgH.toFixed(1) : '—'} kg/h (${s.volFlowM3H ? s.volFlowM3H.toFixed(2) + ' m³/h' : ''})</div>
         <div><strong>Temp / Press:</strong> ${s.temperatureC ? s.temperatureC.toFixed(1) : '—'} °C / ${s.pressureBara ? s.pressureBara.toFixed(2) : '—'} bara</div>
+        <div><strong>Enthalpy (H):</strong> ${s.enthalpyKw !== undefined ? s.enthalpyKw.toFixed(2) : '—'} kW</div>
         <div><strong>Route:</strong> ${s.fromUnit || 'Plant Boundary'} &rarr; ${s.toUnit || 'Next Area'}</div>
         ${compText ? `<div><strong>Major:</strong> ${compText}</div>` : ''}
         <div style="color: var(--color-cyan); margin-top: 4px; font-size: 10px;">&bull; Click to inspect stream in side drawer</div>
@@ -280,7 +281,7 @@ export class PidRenderer {
           <circle cx="125" cy="30" r="6" fill="var(--color-cyan)" />
           <line x1="90" y1="100" x2="135" y2="130" stroke="var(--text-tertiary)" stroke-width="4" />
           <text x="80" y="75" class="equipment-tag-label" font-size="15">CR-101</text>
-          <text x="80" y="95" class="equipment-name-label" font-size="11">Jaw Crusher (400x600)</text>
+          <text x="80" y="95" class="equipment-name-label" font-size="9.5">D80: 107.6→2.2 mm · W=+0.05 kW</text>
         </g>
 
         <!-- CV-101 Incline Belt Conveyor -->
@@ -359,8 +360,8 @@ export class PidRenderer {
         ${PipSymbols.use('pip-control-valve', 1300, 430, { scale: 0.50, cls: 'pip-control', label: 'FV-202', labelDx: 0, labelDy: -22 })}
         ${PipSymbols.use('pip-shutdown-valve', 1230, 430, { scale: 0.50, cls: 'pip-safety', label: 'SDV-201', labelDx: 0, labelDy: 24 })}
         ${PipSymbols.use('pip-flame-arrestor', 1168, 430, { scale: 0.46, label: 'FA-201', labelDx: 0, labelDy: -20 })}
-        <text x="1310" y="468" fill="var(--text-tertiary)" font-size="9.5" font-family="var(--font-mono)" text-anchor="middle">2"-CS150-LPG-2010</text>
-        ${PipSymbols.renderOffPageConnector(1450, 430, { direction: 'right', line1: 'LPG FUEL', line2: 'SUPPLY HEADER' })}
+        <text x="1310" y="468" fill="var(--text-tertiary)" font-size="9.5" font-family="var(--font-mono)" text-anchor="middle">4"-CS150-FG-2010</text>
+        ${PipSymbols.renderOffPageConnector(1450, 430, { direction: 'right', line1: 'SYNGAS CO/CO2', line2: 'SUPPLY HEADER' })}
         ${this.renderStreamBadge("201", 1500, 405)}
 
         <!-- 8"-SS150-EXG-2006 & 2007 (S202): Combustion Air Blower to Preheater E-201 & Burner -->
@@ -389,8 +390,10 @@ export class PidRenderer {
         <path d="M 860 760 L 860 670" class="pipeline pipe-cooling-water interactive-stream" ${this.getStreamTooltipAttrs("2011")} stroke-width="3" stroke-dasharray="4,2" />
         ${PipSymbols.use('pip-gate-valve', 860, 715, { scale: 0.36, rotate: 90 })}
         <text x="875" y="740" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">2"-CS150-CWS-2011</text>
+        ${this.renderStreamBadge("2011", 860, 715)}
         <path d="M 810 670 L 810 760" class="pipeline pipe-cooling-water interactive-stream" ${this.getStreamTooltipAttrs("2012")} stroke-width="3" stroke-dasharray="4,2" />
         <text x="720" y="740" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">2"-CS150-CWR-2012</text>
+        ${this.renderStreamBadge("2012", 810, 715)}
       </g>
 
       <!-- EQUIPMENT LAYER (ISO 10628-2) -->
@@ -417,7 +420,7 @@ export class PidRenderer {
           <circle cx="566" cy="210" r="9" fill="var(--text-secondary)" stroke="var(--border-strong)" />
           <rect x="740" y="160" width="30" height="110" rx="4" class="equipment-motor" />
           <text x="380" y="150" class="equipment-tag-label" font-size="17">RK-201 ROTARY KILN (22m x 1.6m)</text>
-          <text x="380" y="172" class="equipment-name-label" font-size="12">Reductive Thermal Activation & Roasting (850°C)</text>
+          <text x="380" y="172" class="equipment-name-label" font-size="11.5">Reductive Thermal Activation (870°C · Q=-241.6 kW)</text>
         </g>
 
         <!-- Burner Hood BR-201 -->
@@ -447,7 +450,7 @@ export class PidRenderer {
           <circle cx="45" cy="74" r="6" fill="var(--text-secondary)" />
           <circle cx="175" cy="74" r="6" fill="var(--text-secondary)" />
           <text x="110" y="35" class="equipment-tag-label" font-size="14">CL-201 ROTARY COOLER</text>
-          <text x="110" y="55" class="equipment-name-label" font-size="10">850°C &rarr; 65°C Indirect Cooling</text>
+          <text x="110" y="55" class="equipment-name-label" font-size="9.5">870°C &rarr; 32°C · Q=-144.7 kW</text>
         </g>
 
         <!-- Enclosed Conveyor CV-201 -->
@@ -461,10 +464,10 @@ export class PidRenderer {
 
       <!-- INSTRUMENTATION LAYER (ISA-5.1 / PIP PIC001) -->
       <g class="layer-instrumentation" style="display: ${this.layers.instrumentation ? 'inline' : 'none'};">
-        ${PipSymbols.renderInstrument({ tag: 'TIC-201', x: 1000, y: 295, type: 'sis', pvText: '850.0 °C', connectPath: 'M 1000 315 L 1000 440' })}
-        ${PipSymbols.renderInstrument({ tag: 'TIC-202', x: 385, y: 95, type: 'dcs', pvText: '350.0 °C', connectPath: 'M 385 115 L 385 148' })}
+        ${PipSymbols.renderInstrument({ tag: 'TIC-201', x: 1000, y: 295, type: 'sis', pvText: '870.0 °C', connectPath: 'M 1000 315 L 1000 440' })}
+        ${PipSymbols.renderInstrument({ tag: 'TIC-202', x: 385, y: 95, type: 'dcs', pvText: '870.0 °C', connectPath: 'M 385 115 L 385 148' })}
         ${PipSymbols.renderInstrument({ tag: 'PIC-201', x: 585, y: 95, type: 'dcs', pvText: '-20.4 Pa', connectPath: 'M 585 115 L 585 160' })}
-        ${PipSymbols.renderInstrument({ tag: 'FIC-202', x: 1365, y: 345, type: 'dcs', pvText: '174.3 kg/h', connectPath: 'M 1365 365 L 1365 415 M 1345 345 L 1300 345 L 1300 416' })}
+        ${PipSymbols.renderInstrument({ tag: 'FIC-202', x: 1365, y: 345, type: 'dcs', pvText: '471.7 kg/h', connectPath: 'M 1365 365 L 1365 415 M 1345 345 L 1300 345 L 1300 416' })}
       </g>
 
       <!-- INTERLOCKS & SIS LAYER -->
@@ -486,13 +489,13 @@ export class PidRenderer {
         <!-- 8"-SS150-EXG-3001 (S301): Exhaust Gas Inlet from Area 200 -->
         <path d="M 150 240 L 160 240" class="pipeline pipe-flue-gas interactive-stream" ${this.getStreamTooltipAttrs("301")} stroke-width="4" />
         ${PipSymbols.renderOffPageConnector(150, 240, { direction: 'left', line1: 'FROM AREA 200', line2: 'DWG PAC-PID-200', targetArea: 200 })}
-        <text x="90" y="216" fill="var(--text-tertiary)" font-size="9.5" font-family="var(--font-mono)" text-anchor="middle">8"-SS150-EXG-3001</text>
+        <text x="90" y="216" fill="var(--text-tertiary)" font-size="9.5" font-family="var(--font-mono)" text-anchor="middle">12"-SS150-EXG-3001</text>
 
-        <!-- 2"-CS150-PW-3012: Quench Water Line into Gas Cooler CL-301 -->
-        <path d="M 195 100 L 195 210" class="pipeline pipe-process-water interactive-stream" ${this.getStreamTooltipAttrs("3012")} stroke-width="3" />
-        ${PipSymbols.use('pip-gate-valve', 195, 118, { scale: 0.36, rotate: 90 })}
-        ${PipSymbols.use('pip-orifice-plate', 195, 145, { scale: 0.38, rotate: 90 })}
-        ${PipSymbols.use('pip-control-valve', 195, 178, { scale: 0.44, rotate: 90, cls: 'pip-control', label: 'CV-302', labelDx: -38, labelDy: 4 })}
+        <!-- 2"-CS150-CND-3012: E-301 / CL-301 Condensate Drain (CONDENSA 153.2 kg/h) -->
+        <path d="M 195 300 L 195 365 L 250 365" class="pipeline pipe-process-water interactive-stream" ${this.getStreamTooltipAttrs("3012")} stroke-width="3" />
+        ${PipSymbols.use('pip-drain', 228, 365, { scale: 0.40 })}
+        <text x="195" y="388" fill="var(--text-tertiary)" font-size="8.5" font-family="var(--font-mono)" text-anchor="middle">2"-CS150-CND-3012 (153.2 kg/h)</text>
+        ${this.renderStreamBadge("3012", 195, 336)}
 
         <!-- 8"-SS150-EXG-3002 (S302): Cooled Gas to Cyclone CY-301 -->
         <path d="M 230 240 L 380 240" class="pipeline pipe-flue-gas interactive-stream" ${this.getStreamTooltipAttrs("302")} stroke-width="4" />
@@ -514,6 +517,7 @@ export class PidRenderer {
         <path d="M 750 80 L 750 180" class="pipeline pipe-process-water interactive-stream" ${this.getStreamTooltipAttrs("3015")} stroke-width="2.5" stroke-dasharray="4,2" />
         ${PipSymbols.use('pip-gate-valve', 750, 96, { scale: 0.34, rotate: 90 })}
         <text x="762" y="96" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">1"-CS150-IA-3015</text>
+        ${this.renderStreamBadge("3015", 750, 148)}
 
         <!-- 8"-SS150-EXG-3005 (S305): Baghouse Clean Gas to ID Fan FN-301 -->
         <path d="M 820 220 L 980 220 L 980 265" class="pipeline pipe-flue-gas interactive-stream" ${this.getStreamTooltipAttrs("305")} stroke-width="4" />
@@ -536,11 +540,13 @@ export class PidRenderer {
         <path d="M 1200 80 L 1200 180" class="pipeline pipe-process-water interactive-stream" ${this.getStreamTooltipAttrs("3013")} stroke-width="3" />
         ${PipSymbols.use('pip-gate-valve', 1200, 128, { scale: 0.40, rotate: 90, label: 'HV-301', labelDx: -36, labelDy: 4 })}
         <text x="1212" y="100" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">2"-CS150-PW-3013</text>
+        ${this.renderStreamBadge("3013", 1200, 152)}
 
         <!-- 2"-CS150-PW-3014: Scrubber Effluent Bleed Line -->
         <path d="M 1200 370 L 1200 440 L 1440 440" class="pipeline pipe-process-water interactive-stream" ${this.getStreamTooltipAttrs("3014")} stroke-width="3" />
         ${PipSymbols.use('pip-drain', 1235, 440, { scale: 0.40 })}
         <text x="1265" y="428" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">2"-CS150-EFF-3014</text>
+        ${this.renderStreamBadge("3014", 1310, 440)}
         ${PipSymbols.renderOffPageConnector(1440, 440, { direction: 'right', line1: 'TO ETP COMPLEX', line2: 'EFFLUENT' })}
 
         <!-- 8"-SS150-EXG-3007 (S308): Demisted Gas to Stack ST-301 -->
@@ -563,7 +569,8 @@ export class PidRenderer {
           <line x1="20" y1="10" x2="20" y2="80" stroke="var(--color-blue)" stroke-width="2" stroke-dasharray="3,2" />
           <line x1="50" y1="10" x2="50" y2="80" stroke="var(--color-blue)" stroke-width="2" stroke-dasharray="3,2" />
           <text x="35" y="45" class="equipment-tag-label" font-size="12">CL-301</text>
-          <text x="35" y="65" class="equipment-name-label" font-size="8">Gas Cooler</text>
+          <text x="35" y="62" class="equipment-name-label" font-size="7.2">870→30°C</text>
+          <text x="35" y="74" class="equipment-name-label" font-size="6.8">Q=-444.8 kW</text>
         </g>
 
         <!-- Dust Cyclone CY-301 with Rotary Airlock RL-302 -->
@@ -622,7 +629,7 @@ export class PidRenderer {
       <!-- INSTRUMENTATION LAYER (ISA-5.1 / PIP PIC001) -->
       <g class="layer-instrumentation" style="display: ${this.layers.instrumentation ? 'inline' : 'none'};">
         ${PipSymbols.renderInstrument({ tag: 'TT-301', x: 270, y: 150, type: 'field', connectPath: 'M 270 170 L 270 228' })}
-        ${PipSymbols.renderInstrument({ tag: 'PDIC-301', x: 750, y: 110, type: 'dcs', pvText: '1250 Pa', connectPath: 'M 730 110 L 680 110 L 680 180' })}
+        ${PipSymbols.renderInstrument({ tag: 'PDIC-301', x: 750, y: 110, type: 'dcs', pvText: '250 Pa', connectPath: 'M 730 110 L 680 110 L 680 180' })}
         ${PipSymbols.renderInstrument({ tag: 'AIT-301', x: 1470, y: 120, type: 'sis', pvText: '8.2 mg/Nm³', connectPath: 'M 1450 120 L 1396 120' })}
       </g>
 
@@ -681,7 +688,7 @@ export class PidRenderer {
           <polygon points="100,160 105,130 115,160" fill="var(--text-secondary)" stroke="var(--border-strong)" />
           <rect x="175" y="75" width="24" height="28" rx="2" class="equipment-motor" />
           <text x="100" y="98" class="equipment-tag-label" font-size="14">MS-401</text>
-          <text x="100" y="118" class="equipment-name-label" font-size="9">Magnetic Separator</text>
+          <text x="100" y="118" class="equipment-name-label" font-size="8.8">0.85 T · Q=0.0 kW</text>
         </g>
 
         <!-- Clean Bauxite Screw Conveyor CV-402 -->
@@ -715,7 +722,7 @@ export class PidRenderer {
       <g class="layer-instrumentation" style="display: ${this.layers.instrumentation ? 'inline' : 'none'};">
         ${PipSymbols.renderInstrument({ tag: 'SIC-401', x: 320, y: 120, type: 'dcs', connectPath: 'M 340 120 L 420 120 L 420 160' })}
         ${PipSymbols.renderInstrument({ tag: 'LT-402', x: 1230, y: 440, type: 'field', connectPath: 'M 1210 440 L 1160 440' })}
-        ${PipSymbols.renderInstrument({ tag: 'WIC-401', x: 1230, y: 650, type: 'dcs', pvText: '32.1 kg/h', connectPath: 'M 1210 650 L 1110 650' })}
+        ${PipSymbols.renderInstrument({ tag: 'WIC-401', x: 1230, y: 650, type: 'dcs', pvText: '53.3 kg/h', connectPath: 'M 1210 650 L 1110 650' })}
       </g>
     `;
   }
@@ -828,7 +835,7 @@ export class PidRenderer {
           <rect x="130" y="10" width="16" height="120" fill="var(--bg-surface-3)" stroke="var(--border-strong)" stroke-dasharray="3,2" />
           <polygon points="260,30 300,60 300,80 260,110" class="equipment-body" />
           <text x="150" y="70" class="equipment-tag-label" font-size="15">ML-501</text>
-          <text x="150" y="90" class="equipment-name-label" font-size="10">Wet Grinding Mill</text>
+          <text x="150" y="90" class="equipment-name-label" font-size="9.2">Wet Grinding Mill · W=+0.26 kW</text>
         </g>
 
         <!-- Centrifugal Slurry Pump P-501 (Duty) & P-502 (Installed Standby) - PIP PIC001 Assemblies -->
@@ -841,13 +848,13 @@ export class PidRenderer {
           <polygon points="15,60 85,60 58,150 42,150" class="equipment-body" />
           <rect x="42" y="0" width="16" height="45" fill="var(--bg-surface-2)" stroke="var(--border-strong)" stroke-width="2" />
           <text x="50" y="75" class="equipment-tag-label" font-size="12">HC-501</text>
-          <text x="50" y="93" class="equipment-name-label" font-size="8">D80 &lt; 75 &mu;m</text>
+          <text x="50" y="93" class="equipment-name-label" font-size="8">D80 = 163 &mu;m</text>
         </g>
       </g>
 
       <!-- INSTRUMENTATION LAYER (ISA-5.1 / PIP PIC001) -->
       <g class="layer-instrumentation" style="display: ${this.layers.instrumentation ? 'inline' : 'none'};">
-        ${PipSymbols.renderInstrument({ tag: 'DIC-501', x: 1320, y: 205, type: 'dcs', pvText: '1.45 g/cm³', connectPath: 'M 1300 205 L 1220 205' })}
+        ${PipSymbols.renderInstrument({ tag: 'DIC-501', x: 1320, y: 205, type: 'dcs', pvText: '1.34 g/cm³', connectPath: 'M 1300 205 L 1220 205' })}
         ${PipSymbols.renderInstrument({ tag: 'LIC-501', x: 735, y: 220, type: 'dcs', pvText: '62.4 %', connectPath: 'M 715 220 L 668 220 L 668 200' })}
         ${PipSymbols.renderInstrument({ tag: 'SIC-501', x: 770, y: 495, type: 'dcs', pvText: '1450 rpm', connectPath: 'M 790 495 L 855 545' })}
       </g>
@@ -921,13 +928,16 @@ export class PidRenderer {
         ${PipSymbols.use('pip-rupture-disc', 765, 228, { scale: 0.38, rotate: 90, cls: 'pip-safety', label: 'PSE-602', labelDx: -38, labelDy: 4 })}
         ${PipSymbols.use('pip-pressure-safety-valve', 765, 190, { scale: 0.44, cls: 'pip-safety', label: 'PSV-602', labelDx: 42, labelDy: 2 })}
         <text x="450" y="118" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">3"-INC-AG-6007 Acid Gas Relief Header</text>
+        ${this.renderStreamBadge("6007", 510, 130)}
 
         <!-- Utility Cooling Water Lines 1 1/2"-CS150-CWS-6008 & CWR-6011 -->
         <path d="M 300 645 L 400 645 L 400 460" class="pipeline pipe-cooling-water interactive-stream" ${this.getStreamTooltipAttrs("6008")} stroke-width="2.5" stroke-dasharray="4,2" />
         <path d="M 400 645 L 750 645 L 750 460" class="pipeline pipe-cooling-water interactive-stream" ${this.getStreamTooltipAttrs("6008")} stroke-width="2.5" stroke-dasharray="4,2" />
         <path d="M 440 460 L 440 675 L 300 675" class="pipeline pipe-cooling-water interactive-stream" ${this.getStreamTooltipAttrs("6011")} stroke-width="2.5" stroke-dasharray="4,2" />
         <text x="305" y="635" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">1 1/2"-CS150-CWS-6008</text>
+        ${this.renderStreamBadge("6008", 520, 645)}
         <text x="305" y="694" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">1 1/2"-CS150-CWR-6011</text>
+        ${this.renderStreamBadge("6011", 520, 675)}
       </g>
 
       <!-- EQUIPMENT LAYER (ISO 10628-2) -->
@@ -958,7 +968,7 @@ export class PidRenderer {
           <line x1="40" y1="195" x2="120" y2="195" class="equipment-impeller anim-agitator-spin" stroke-width="4" />
           <rect x="8" y="90" width="144" height="120" fill="rgba(6, 182, 212, 0.12)" />
           <text x="80" y="115" class="equipment-tag-label" font-size="15">R-601</text>
-          <text x="80" y="135" class="equipment-name-label" font-size="10">Digester Stage 1 (120°C)</text>
+          <text x="80" y="135" class="equipment-name-label" font-size="9.2">Stage 1 (120°C · Q=+48.9 kW)</text>
         </g>
 
         <!-- P-602 Slurry Transfer Pump (PIP PIC001 Assembly) -->
@@ -976,7 +986,7 @@ export class PidRenderer {
           <line x1="40" y1="195" x2="120" y2="195" class="equipment-impeller anim-agitator-spin" stroke-width="4" />
           <rect x="8" y="90" width="144" height="120" fill="rgba(6, 182, 212, 0.12)" />
           <text x="80" y="115" class="equipment-tag-label" font-size="15">R-602</text>
-          <text x="80" y="135" class="equipment-name-label" font-size="10">Digester Stage 2 (120°C)</text>
+          <text x="80" y="135" class="equipment-name-label" font-size="9.2">Stage 2 (120°C · Q=-24.8 kW)</text>
         </g>
 
         <!-- P-603 Filter Press Feed Pump (PIP PIC001 Assembly) -->
@@ -1022,7 +1032,7 @@ export class PidRenderer {
 
       <!-- INSTRUMENTATION LAYER (ISA-5.1 / PIP PIC001) -->
       <g class="layer-instrumentation" style="display: ${this.layers.instrumentation ? 'inline' : 'none'};">
-        ${PipSymbols.renderInstrument({ tag: 'FFIC-601', x: 255, y: 145, type: 'dcs', pvText: '1.08 ratio', connectPath: 'M 255 165 L 255 205 M 235 145 L 210 145 L 210 202' })}
+        ${PipSymbols.renderInstrument({ tag: 'FFIC-601', x: 255, y: 145, type: 'dcs', pvText: '3.58 ratio', connectPath: 'M 255 165 L 255 205 M 235 145 L 210 145 L 210 202' })}
         ${PipSymbols.renderInstrument({ tag: 'TIC-605', x: 525, y: 240, type: 'sis', pvText: '120.0 °C', connectPath: 'M 505 240 L 460 295' })}
         ${PipSymbols.renderInstrument({ tag: 'PT-602', x: 525, y: 340, type: 'field', pvText: '3.01 bara', connectPath: 'M 505 340 L 495 340' })}
         ${PipSymbols.renderInstrument({ tag: 'LIC-604', x: 525, y: 425, type: 'dcs', pvText: '72.0 %', connectPath: 'M 505 425 L 495 425' })}
@@ -1102,8 +1112,10 @@ export class PidRenderer {
         <path d="M 1205 320 L 1205 398" class="pipeline pipe-cooling-water interactive-stream" ${this.getStreamTooltipAttrs("7010")} stroke-width="2.5" stroke-dasharray="4,2" />
         ${PipSymbols.use('pip-gate-valve', 1205, 345, { scale: 0.32, rotate: 90 })}
         <text x="1216" y="346" fill="var(--text-tertiary)" font-size="8.5" font-family="var(--font-mono)">CWS-7010</text>
+        ${this.renderStreamBadge("7010", 1205, 370)}
         <path d="M 1205 445 L 1205 505" class="pipeline pipe-cooling-water interactive-stream" ${this.getStreamTooltipAttrs("7011")} stroke-width="2.5" stroke-dasharray="4,2" />
         <text x="1216" y="485" fill="var(--text-tertiary)" font-size="8.5" font-family="var(--font-mono)">CWR-7011</text>
+        ${this.renderStreamBadge("7011", 1205, 466)}
       </g>
 
       <!-- EQUIPMENT LAYER (ISO 10628-2) -->
@@ -1138,7 +1150,7 @@ export class PidRenderer {
           <rect x="10" y="75" width="160" height="120" fill="rgba(6, 182, 212, 0.15)" />
           <text x="90" y="105" class="equipment-tag-label" font-size="15">R-701</text>
           <text x="90" y="125" class="equipment-name-label" font-size="10">Basification Reactor</text>
-          <text x="90" y="145" class="equipment-name-label" font-size="9">Target Basicity: 48.5%</text>
+          <text x="90" y="145" class="equipment-name-label" font-size="8.5">70°C · Q=-285.1 kW (B=48.5%)</text>
         </g>
 
         <!-- Reactor Discharge Pump P-701 (PIP PIC001 Assembly) -->
@@ -1162,7 +1174,7 @@ export class PidRenderer {
           <rect x="10" y="75" width="160" height="120" fill="rgba(6, 182, 212, 0.15)" />
           <text x="90" y="105" class="equipment-tag-label" font-size="15">R-702</text>
           <text x="90" y="125" class="equipment-name-label" font-size="10">Keggin Al13 Maturation</text>
-          <text x="90" y="145" class="equipment-name-label" font-size="9">60°C Ageing (2 Hours)</text>
+          <text x="90" y="145" class="equipment-name-label" font-size="8.2">75°C (3.0 h · Q=+4812.5 kW)</text>
         </g>
 
         <!-- Product Pump P-702 (PIP PIC001 Assembly) -->
@@ -1171,7 +1183,7 @@ export class PidRenderer {
         <!-- Shell & Tube Product Cooler E-701 (PIP PIC001 Symbol) -->
         <g class="equipment-group" data-tag="E-701" transform="translate(1205, 420)" style="cursor: pointer;">
           ${PipSymbols.use('pip-shell-and-tube-heat-exchanger', 0, 0, { scale: 0.88 })}
-          <text x="0" y="34" class="equipment-tag-label" font-size="10">E-701 Cooler</text>
+          <text x="0" y="34" class="equipment-tag-label" font-size="9.5">E-701 (-152.2 kW)</text>
         </g>
 
         <!-- Finished PAC Product Storage Tank TK-702 -->
@@ -1185,15 +1197,15 @@ export class PidRenderer {
           ${PipSymbols.use('pip-drain', 38, 224, { scale: 0.36 })}
           <text x="90" y="115" class="equipment-tag-label" font-size="16">TK-702</text>
           <text x="90" y="135" class="equipment-name-label" font-size="11" style="fill: var(--color-cyan); font-weight: 800;">Finished PAC Storage</text>
-          <text x="90" y="155" class="equipment-name-label" font-size="10">30,000 TPA Design (18% Al2O3)</text>
+          <text x="90" y="155" class="equipment-name-label" font-size="9.2">3,580.3 kg/h · 34.3% PAC</text>
         </g>
       </g>
 
       <!-- INSTRUMENTATION LAYER (ISA-5.1 / PIP PIC001) -->
       <g class="layer-instrumentation" style="display: ${this.layers.instrumentation ? 'inline' : 'none'};">
         ${PipSymbols.renderInstrument({ tag: 'pHIC-701', x: 350, y: 205, type: 'dcs', pvText: '4.10 pH', connectPath: 'M 350 225 L 390 285' })}
-        ${PipSymbols.renderInstrument({ tag: 'TIC-701', x: 565, y: 225, type: 'dcs', pvText: '65.0 °C', connectPath: 'M 545 225 L 520 295' })}
-        ${PipSymbols.renderInstrument({ tag: 'TIC-702', x: 1065, y: 225, type: 'dcs', pvText: '60.0 °C', connectPath: 'M 1045 225 L 1020 295' })}
+        ${PipSymbols.renderInstrument({ tag: 'TIC-701', x: 565, y: 225, type: 'dcs', pvText: '70.0 °C', connectPath: 'M 545 225 L 520 295' })}
+        ${PipSymbols.renderInstrument({ tag: 'TIC-702', x: 1065, y: 225, type: 'dcs', pvText: '75.0 °C', connectPath: 'M 1045 225 L 1020 295' })}
         ${PipSymbols.renderInstrument({ tag: 'LT-702', x: 1500, y: 215, type: 'field', pvText: '54.2 %', connectPath: 'M 1500 235 L 1500 278' })}
       </g>
 
