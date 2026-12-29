@@ -10,13 +10,13 @@ import { SoftSensorModule } from './engine/softSensors.js?v=2.4.1';
 import { EconomicsEngine } from './engine/economicsEngine.js?v=2.4.1';
 import { GhanaEsgEngine } from './engine/ghanaEsgEngine.js?v=2.4.1';
 
-import { PfdRenderer } from './ui/pfdRenderer.js?v=2.8.0';
-import { PidRenderer } from './ui/pidRenderer.js?v=2.8.0';
-import { FaceplateModal } from './ui/faceplateModal.js?v=2.8.0';
-import { FeedControlsModal } from './ui/feedControlsModal.js?v=2.8.0';
-import { InspectorDrawer } from './ui/inspectorDrawer.js?v=2.8.0';
-import { AnalyticsView } from './ui/analyticsView.js?v=2.8.0';
-import { TooltipManager } from './ui/tooltipManager.js?v=2.8.0';
+import { PfdRenderer } from './ui/pfdRenderer.js?v=3.0.0';
+import { PidRenderer } from './ui/pidRenderer.js?v=3.0.0';
+import { FaceplateModal } from './ui/faceplateModal.js?v=3.0.0';
+import { FeedControlsModal } from './ui/feedControlsModal.js?v=3.0.0';
+import { InspectorDrawer } from './ui/inspectorDrawer.js?v=3.0.0';
+import { AnalyticsView } from './ui/analyticsView.js?v=3.0.0';
+import { TooltipManager } from './ui/tooltipManager.js?v=3.0.0';
 
 class DigitalTwinApp {
   constructor() {
@@ -354,9 +354,9 @@ class DigitalTwinApp {
       }
       if (bannerText) bannerText.textContent = activeAlarmMessage;
       if (statusPill) {
-        statusPill.style.background = "rgba(225, 29, 72, 0.2)";
-        statusPill.style.borderColor = "var(--color-rose)";
-        statusPill.style.color = "var(--text-rose)";
+        statusPill.style.background = "#fef2f2";
+        statusPill.style.borderColor = "#fecaca";
+        statusPill.style.color = "#c91d22";
       }
       if (statusText) statusText.textContent = "EMERGENCY INTERLOCK TRIPPED";
     } else if (highCount > 0) {
@@ -366,23 +366,24 @@ class DigitalTwinApp {
       }
       if (bannerText) bannerText.textContent = activeAlarmMessage;
       if (statusPill) {
-        statusPill.style.background = "rgba(245, 158, 11, 0.2)";
-        statusPill.style.borderColor = "var(--color-amber)";
-        statusPill.style.color = "var(--text-amber)";
+        statusPill.style.background = "#fffbeb";
+        statusPill.style.borderColor = "#fde68a";
+        statusPill.style.color = "#b45309";
       }
       if (statusText) statusText.textContent = "PROCESS UPSET DETECTED";
     } else {
       if (bannerBadge) {
         bannerBadge.className = "alarm-flash-badge";
-        bannerBadge.style.background = "rgba(16, 185, 129, 0.2)";
-        bannerBadge.style.color = "var(--text-emerald)";
+        bannerBadge.style.background = "#f0f0f0";
+        bannerBadge.style.border = "1px solid #e5e5e5";
+        bannerBadge.style.color = "#127a48";
         bannerBadge.textContent = "SYS NORMAL";
       }
       if (bannerText) bannerText.textContent = "All process systems within normal operating envelopes. Interlocks armed.";
       if (statusPill) {
-        statusPill.style.background = "rgba(16, 185, 129, 0.12)";
-        statusPill.style.borderColor = "var(--border-emerald)";
-        statusPill.style.color = "var(--text-emerald)";
+        statusPill.style.background = "#f7f7f7";
+        statusPill.style.borderColor = "#e5e5e5";
+        statusPill.style.color = "#171a20";
       }
       if (statusText) statusText.textContent = "ONLINE • NORMAL STEADY-STATE";
     }

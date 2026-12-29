@@ -16,10 +16,10 @@
     rel="stylesheet" />
 
   <!-- SCADA Stylesheets -->
-  <link rel="stylesheet" href="styles/scada-tokens.css?v=2.8.0" />
-  <link rel="stylesheet" href="styles/layout.css?v=2.8.0" />
-  <link rel="stylesheet" href="styles/components.css?v=2.8.0" />
-  <link rel="stylesheet" href="styles/flowsheet.css?v=2.8.0" />
+  <link rel="stylesheet" href="styles/scada-tokens.css?v=3.0.0" />
+  <link rel="stylesheet" href="styles/layout.css?v=3.0.0" />
+  <link rel="stylesheet" href="styles/components.css?v=3.0.0" />
+  <link rel="stylesheet" href="styles/flowsheet.css?v=3.0.0" />
 </head>
 
 <body>
@@ -297,10 +297,10 @@
           </ul>
         </div>
 
-        <!-- Plant Metadata Card (Clean Graphite Inset) -->
+        <!-- Plant Metadata Card -->
         <div
-          style="margin-top: auto; background: #0c1018; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 10px; color: var(--text-tertiary); display: flex; flex-direction: column; gap: 3px;">
-          <div style="font-weight: 700; color: var(--text-secondary); margin-bottom: 2px; letter-spacing: 0.04em;">
+          style="margin-top: auto; background: var(--bg-surface-1); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 10.5px; color: var(--text-secondary); display: flex; flex-direction: column; gap: 3px;">
+          <div style="font-weight: 700; color: var(--text-primary); margin-bottom: 2px; letter-spacing: 0.04em; font-size: 10px;">
             CONTRIBUTORS</div>
           <div>Prince Sugar Gyasi-Denteh</div>
           <div>Sylvester Osabutey</div>
@@ -326,7 +326,7 @@
     <div class="alarm-banner">
       <div class="alarm-item">
         <span class="alarm-flash-badge" id="alarm-banner-badge"
-          style="background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3);">SYS
+          style="background: #f0f0f0; color: #127a48; border: 1px solid #e5e5e5;">SYS
           NORMAL</span>
         <span id="alarm-banner-text" style="color: var(--text-secondary);">All process systems within normal operating
           envelopes. Interlocks armed.</span>
@@ -375,7 +375,7 @@
   </div>
 
   <!-- Main ES6 Application Entrypoint -->
-  <script type="module" src="js/main.js?v=2.8.0"></script>
+  <script type="module" src="js/main.js?v=3.0.0"></script>
 </body>
 
 </html>

@@ -35,16 +35,16 @@
 .brand-badge {
   width: 34px;
   height: 34px;
-  border-radius: var(--radius-sm);
-  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  border-radius: 4px;
+  background: #171a20;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 800;
-  font-size: 14px;
+  font-weight: 700;
+  font-size: 13px;
   color: #ffffff;
-  letter-spacing: -0.02em;
-  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
+  letter-spacing: 0.02em;
+  box-shadow: none;
 }
 
 .brand-meta {
@@ -75,57 +75,61 @@
   gap: var(--space-3);
 }
 
-/* Precision Controls (Better_Layout.md #2: Keep Controls Distinct from Content) */
+/* Minimalist Flat Controls */
 .btn-control {
   height: 34px;
   min-height: 34px;
   padding-inline: var(--space-3);
-  border-radius: var(--radius-sm);
+  border-radius: 4px;
   font-size: 11.5px;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   cursor: pointer;
-  border: 1px solid var(--border-medium);
-  background: var(--bg-surface-2);
-  color: var(--text-primary);
-  box-shadow: var(--shadow-elevation-1);
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+  border: 1px solid #d0d1d2;
+  background: #ffffff;
+  color: #171a20;
+  box-shadow: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   user-select: none;
 }
 
 .btn-control:hover {
-  background: var(--bg-surface-hover);
-  border-color: var(--border-strong);
-  transform: translateY(-1px);
+  background: #f4f4f4;
+  border-color: #9e9fa2;
 }
 
 .btn-control:active {
-  transform: scale(0.98);
-  background: var(--bg-surface-active);
+  background: #ebebeb;
+}
+
+.btn-control:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .btn-primary {
-  background: #0284c7;
-  border-color: #0369a1;
+  background: #171a20;
+  border-color: #171a20;
   color: #ffffff;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.16);
+  box-shadow: none;
 }
 
 .btn-primary:hover {
-  background: #0369a1;
-  border-color: #075985;
+  background: #393c41;
+  border-color: #393c41;
 }
 
 .btn-danger {
-  background: rgba(244, 63, 94, 0.15);
-  border-color: var(--border-rose);
-  color: var(--text-rose);
+  background: #ffffff;
+  border-color: #fecaca;
+  color: #c91d22;
 }
 
 .btn-danger:hover {
-  background: rgba(244, 63, 94, 0.25);
+  background: #fef2f2;
+  border-color: #c91d22;
 }
 
 /* Live Operational Status Pill */
@@ -134,13 +138,13 @@
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
-  border-radius: var(--radius-full);
-  background: var(--bg-emerald-subtle);
-  border: 1px solid var(--border-emerald);
+  border-radius: 4px;
+  background: #f7f7f7;
+  border: 1px solid #e5e5e5;
   font-family: var(--font-alarm);
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--text-emerald);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #171a20;
   letter-spacing: 0.04em;
 }
 
@@ -149,13 +153,18 @@
   height: 6px;
   border-radius: 50%;
   background: var(--color-emerald);
-  box-shadow: 0 0 6px rgba(16, 185, 129, 0.6);
-  animation: pulse-dot 2s infinite ease-in-out;
+  box-shadow: none;
 }
 
-@keyframes pulse-dot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.4; transform: scale(0.85); }
+.scada-clock-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: var(--bg-surface-1);
+  border: 1px solid var(--border-subtle);
 }
 
 /* 2. TOP KPI RIBBON (Important Metrics Ordered at Top - Better_Layout.md #4) */
@@ -251,7 +260,7 @@
   list-style: none;
 }
 
-/* NO AI-SLOP BORDERS: Refined, authentic active state with sleek left indicator bar */
+/* Minimalist Sidebar Navigation (No Edge Bars) */
 .nav-link {
   position: relative;
   display: flex;
@@ -259,14 +268,14 @@
   gap: 10px;
   padding: 8px 12px;
   min-height: 36px;
-  border-radius: var(--radius-sm);
+  border-radius: 4px;
   color: var(--text-secondary);
   font-size: 12px;
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
-  border: 1px solid transparent;
+  border: none;
   user-select: none;
 }
 
@@ -279,35 +288,22 @@
 }
 
 .nav-link:hover {
-  background: var(--bg-surface-hover);
-  color: var(--text-primary);
-  border-color: transparent;
+  background: #f4f4f4;
+  color: #171a20;
 }
 
 .nav-link:hover svg {
-  color: var(--text-primary);
+  color: #171a20;
 }
 
 .nav-link.active {
-  background: rgba(2, 132, 199, 0.10);
-  color: var(--color-cyan);
+  background: #f0f0f0;
+  color: #171a20;
   font-weight: 600;
-  border-color: transparent;
-}
-
-.nav-link.active::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 6px;
-  bottom: 6px;
-  width: 3px;
-  border-radius: 0 2px 2px 0;
-  background: var(--color-cyan);
 }
 
 .nav-link.active svg {
-  color: var(--color-cyan);
+  color: #171a20;
 }
 
 /* CENTRAL FLOWSHEET CANVAS VIEWPORT */

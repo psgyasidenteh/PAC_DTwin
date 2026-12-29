@@ -76,8 +76,8 @@ export class FaceplateModal {
       : inst.alarm === "HIGH"
       ? `<span class="alarm-flash-badge alarm-priority-warn">HIGH</span>`
       : inst.alarm === "LOW"
-      ? `<span class="alarm-flash-badge alarm-priority-warn" style="background: rgba(245, 158, 11, 0.2); color: #f59e0b;">LOW</span>`
-      : `<span style="color: var(--text-emerald); font-weight: 700; font-size: 10px;">NORMAL</span>`;
+      ? `<span class="alarm-flash-badge" style="background: #fffbeb; color: #b45309; border: 1px solid #fde68a;">LOW</span>`
+      : `<span style="color: #127a48; font-weight: 600; font-size: 10px;">NORMAL</span>`;
 
     const isSaturated = ctrl ? ctrl.isSaturatedHigh || ctrl.isSaturatedLow : false;
 
@@ -85,8 +85,8 @@ export class FaceplateModal {
       <div class="faceplate-header">
         <div>
           <div style="display: flex; align-items: center; gap: 8px;">
-            <div class="faceplate-tag">${inst.tag}</div>
-            ${isSaturated ? `<span style="background: rgba(239, 68, 68, 0.2); color: #ef4444; font-size: 9px; padding: 1px 5px; border-radius: 3px; font-weight: 800;">WINDUP CLAMP</span>` : ''}
+            <div class="faceplate-tag" style="color: #171a20;">${inst.tag}</div>
+            ${isSaturated ? `<span style="background: #fef2f2; color: #c91d22; border: 1px solid #fecaca; font-size: 9px; padding: 1px 5px; border-radius: 3px; font-weight: 700;">WINDUP CLAMP</span>` : ''}
           </div>
           <div class="faceplate-desc">${inst.name}</div>
         </div>

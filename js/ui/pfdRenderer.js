@@ -6,7 +6,7 @@
  */
 
 import { IsoEquipmentSymbols } from './isoEquipmentSymbols.js';
-import { PipSymbols } from './pipSymbols.js?v=2.8.0';
+import { PipSymbols } from './pipSymbols.js?v=3.0.0';
 
 export class PfdRenderer {
   constructor(containerId, engine, onSelectStream, onSelectEquipment) {
@@ -16,6 +16,7 @@ export class PfdRenderer {
     this.onSelectEquipment = onSelectEquipment;
 
     const isMobile = window.innerWidth <= 768;
+    this.showSheetPane = window.innerWidth > 1024;
     this.zoom = isMobile ? 0.5 : 1.0;
     this.panX = isMobile ? 10 : 0;
     this.panY = isMobile ? 20 : 0;
@@ -119,92 +120,96 @@ export class PfdRenderer {
     const nTK7 = pacTank.nozzles;
 
     this.container.innerHTML = `
-      <div class="flowsheet-svg-container" id="pfd-canvas-wrap">
-        <svg id="pfd-svg" class="flowsheet-svg" viewBox="0 0 1860 986" preserveAspectRatio="xMidYMid meet">
-          <defs>
-            <pattern id="grid-pattern" width="40" height="40" patternUnits="userSpaceOnUse">
-              <path d="M 40 0 L 0 0 0 40" fill="none" class="svg-grid-pattern" />
-            </pattern>
-            <marker id="arrow-bauxite" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--pipe-bauxite-slurry)" />
-            </marker>
-            <marker id="arrow-calcined" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--pipe-calcined-ore)" />
-            </marker>
-            <marker id="arrow-yellow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#eab308" />
-            </marker>
-            <marker id="arrow-pac" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--pipe-pac-product)" />
-            </marker>
-            <marker id="arrow-gas" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--pipe-flue-gas)" />
-            </marker>
-            <marker id="arrow-water" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a" />
-            </marker>
-            <marker id="arrow-effluent" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" />
-            </marker>
-            <marker id="arrow-cyan" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--color-cyan)" />
-            </marker>
+      <div class="pfd-workspace" style="display: flex; flex-direction: column; width: 100%; height: 100%; position: relative; overflow: hidden;">
+        <!-- MINIMALIST PFD SUB-HEADER & CONTROLS -->
+        <div class="pid-toolbar" style="height: 48px; min-height: 48px; background: #ffffff; border-bottom: 1px solid #e5e5e5; display: flex; align-items: center; justify-content: space-between; padding-inline: var(--space-4); z-index: 10;">
+          <div style="display: flex; align-items: center; gap: var(--space-3); min-width: 0;">
+            <span style="font-size: 12.5px; font-weight: 600; color: var(--text-primary); font-family: var(--font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Master Plant Process Flow Diagram (Areas 100–700)</span>
+          </div>
+          <div style="display: flex; gap: 4px; align-items: center;">
+            <button id="pfd-zoom-in" class="btn-control" style="height: 28px; width: 28px; min-height: 28px; padding: 0; justify-content: center; font-size: 13px;">+</button>
+            <button id="pfd-zoom-out" class="btn-control" style="height: 28px; width: 28px; min-height: 28px; padding: 0; justify-content: center; font-size: 13px;">-</button>
+            <button id="pfd-zoom-reset" class="btn-control" style="height: 28px; min-height: 28px; padding-inline: 8px; font-size: 10.5px;">Reset</button>
+            <button id="pfd-toggle-sheet-pane" class="btn-control ${this.showSheetPane ? 'btn-primary' : ''}" style="height: 28px; min-height: 28px; padding-inline: 10px; font-size: 10.5px;">Sheet Block</button>
+          </div>
+        </div>
 
-            ${PipSymbols.getDefs()}
-          </defs>
+        <div class="flowsheet-sheet-layout">
+          <div class="flowsheet-svg-container flowsheet-canvas-area" id="pfd-canvas-wrap">
+            <svg id="pfd-svg" class="flowsheet-svg" viewBox="0 0 1860 910" preserveAspectRatio="xMidYMid meet">
+              <defs>
+                <pattern id="grid-pattern" width="40" height="40" patternUnits="userSpaceOnUse">
+                  <path d="M 40 0 L 0 0 0 40" fill="none" class="svg-grid-pattern" />
+                </pattern>
+                <marker id="arrow-bauxite" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--pipe-bauxite-slurry)" />
+                </marker>
+                <marker id="arrow-calcined" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--pipe-calcined-ore)" />
+                </marker>
+                <marker id="arrow-yellow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#eab308" />
+                </marker>
+                <marker id="arrow-pac" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--pipe-pac-product)" />
+                </marker>
+                <marker id="arrow-gas" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--pipe-flue-gas)" />
+                </marker>
+                <marker id="arrow-water" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a" />
+                </marker>
+                <marker id="arrow-effluent" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" />
+                </marker>
+                <marker id="arrow-cyan" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--color-cyan)" />
+                </marker>
 
-          <rect width="100%" height="100%" fill="url(#grid-pattern)" />
+                ${PipSymbols.getDefs()}
+              </defs>
 
-          <g id="pfd-transform-group">
-            ${PipSymbols.renderCadFrame({
-              dwgNo: 'PAC-PFD-000-001',
-              title: 'MASTER PROCESS FLOW DIAGRAM (AREAS 100–700)',
-              width: 1860,
-              height: 986,
-              showLegend: true
-            })}
+              <rect width="100%" height="100%" fill="url(#grid-pattern)" />
 
-            <g id="pfd-sheet-content" transform="translate(96, 20)">
-            <!-- SITE ZONING LAYER (Matching layout_16.07.26.pdf & 3D Plant Twin) -->
-            <g id="pfd-zones-layer">
-              <!-- North Row Zones -->
-              <rect x="35" y="40" width="285" height="275" rx="8" fill="rgba(217, 119, 6, 0.05)" stroke="rgba(180, 83, 9, 0.35)" stroke-width="1.2" stroke-dasharray="6,4" />
-              <text x="50" y="60" fill="#b45309" font-family="var(--font-hud)" font-size="12" font-weight="700" letter-spacing="0.04em">AREA 100: RAW ORE COMMINUTION</text>
+              <g id="pfd-transform-group">
+                ${PipSymbols.renderCadFrame({ width: 1860, height: 910 })}
 
-              <rect x="340" y="40" width="320" height="275" rx="8" fill="rgba(234, 88, 12, 0.05)" stroke="rgba(194, 65, 12, 0.35)" stroke-width="1.2" stroke-dasharray="6,4" />
-              <text x="355" y="60" fill="#c2410c" font-family="var(--font-hud)" font-size="12" font-weight="700" letter-spacing="0.04em">AREA 200: PYRO-PROCESSING</text>
+                <g id="pfd-sheet-content" transform="translate(96, 16)">
+                <!-- SITE ZONING LAYER (Minimal Monochrome Drafting Boxes) -->
+                <g id="pfd-zones-layer">
+                  <!-- North Row Zones -->
+                  <rect x="35" y="40" width="285" height="275" rx="4" fill="rgba(23, 26, 32, 0.015)" stroke="#d0d1d2" stroke-width="1" stroke-dasharray="6,4" />
+                  <text x="50" y="60" fill="#5c5e62" font-family="var(--font-hud)" font-size="11.5" font-weight="700" letter-spacing="0.04em">AREA 100: RAW ORE COMMINUTION</text>
 
-              <rect x="680" y="40" width="500" height="275" rx="8" fill="rgba(100, 116, 139, 0.05)" stroke="rgba(71, 85, 105, 0.35)" stroke-width="1.2" stroke-dasharray="6,4" />
-              <text x="695" y="60" fill="#475569" font-family="var(--font-hud)" font-size="12" font-weight="700" letter-spacing="0.04em">AREA 300: FLUE GAS &amp; SCRUBBING</text>
+                  <rect x="340" y="40" width="320" height="275" rx="4" fill="rgba(23, 26, 32, 0.015)" stroke="#d0d1d2" stroke-width="1" stroke-dasharray="6,4" />
+                  <text x="355" y="60" fill="#5c5e62" font-family="var(--font-hud)" font-size="11.5" font-weight="700" letter-spacing="0.04em">AREA 200: PYRO-PROCESSING</text>
 
-              <rect x="1200" y="40" width="380" height="275" rx="8" fill="rgba(180, 83, 9, 0.05)" stroke="rgba(180, 83, 9, 0.35)" stroke-width="1.2" stroke-dasharray="6,4" />
-              <text x="1215" y="60" fill="#b45309" font-family="var(--font-hud)" font-size="12" font-weight="700" letter-spacing="0.04em">AREA 400: MAGNETIC SEPARATION</text>
+                  <rect x="680" y="40" width="500" height="275" rx="4" fill="rgba(23, 26, 32, 0.015)" stroke="#d0d1d2" stroke-width="1" stroke-dasharray="6,4" />
+                  <text x="695" y="60" fill="#5c5e62" font-family="var(--font-hud)" font-size="11.5" font-weight="700" letter-spacing="0.04em">AREA 300: FLUE GAS &amp; SCRUBBING</text>
 
-              <!-- Central Pipe Rack & Access Spine Corridor -->
-              <rect x="35" y="335" width="1545" height="58" rx="6" fill="rgba(2, 132, 199, 0.05)" stroke="rgba(2, 132, 199, 0.28)" stroke-width="1" />
-              <text x="810" y="352" fill="#0369a1" font-family="var(--font-hud)" font-size="11" font-weight="700" letter-spacing="0.05em" text-anchor="middle" opacity="0.9">CENTRAL PIPE RACK &amp; INTER-AREA UTILITY CORRIDOR</text>
+                  <rect x="1200" y="40" width="380" height="275" rx="4" fill="rgba(23, 26, 32, 0.015)" stroke="#d0d1d2" stroke-width="1" stroke-dasharray="6,4" />
+                  <text x="1215" y="60" fill="#5c5e62" font-family="var(--font-hud)" font-size="11.5" font-weight="700" letter-spacing="0.04em">AREA 400: MAGNETIC SEPARATION</text>
 
-              <!-- South Row Zones -->
-              <rect x="35" y="410" width="415" height="455" rx="8" fill="rgba(180, 83, 9, 0.05)" stroke="rgba(180, 83, 9, 0.35)" stroke-width="1.2" stroke-dasharray="6,4" />
-              <text x="50" y="430" fill="#b45309" font-family="var(--font-hud)" font-size="12" font-weight="700" letter-spacing="0.04em">AREA 500: WET GRINDING &amp; CLASSIFICATION</text>
+                  <!-- Central Pipe Rack & Access Spine Corridor -->
+                  <rect x="35" y="335" width="1545" height="58" rx="4" fill="#fafafa" stroke="#d0d1d2" stroke-width="1" />
+                  <text x="810" y="352" fill="#5c5e62" font-family="var(--font-hud)" font-size="10.5" font-weight="700" letter-spacing="0.06em" text-anchor="middle">CENTRAL PIPE RACK &amp; INTER-AREA UTILITY CORRIDOR</text>
 
-              <rect x="470" y="410" width="435" height="455" rx="8" fill="rgba(8, 145, 178, 0.05)" stroke="rgba(8, 145, 178, 0.35)" stroke-width="1.2" stroke-dasharray="6,4" />
-              <text x="485" y="430" fill="#0e7490" font-family="var(--font-hud)" font-size="12" font-weight="700" letter-spacing="0.04em">AREA 600: LEACHING &amp; FILTRATION</text>
+                  <!-- South Row Zones -->
+                  <rect x="35" y="410" width="415" height="455" rx="4" fill="rgba(23, 26, 32, 0.015)" stroke="#d0d1d2" stroke-width="1" stroke-dasharray="6,4" />
+                  <text x="50" y="430" fill="#5c5e62" font-family="var(--font-hud)" font-size="11.5" font-weight="700" letter-spacing="0.04em">AREA 500: WET GRINDING &amp; CLASSIFICATION</text>
 
-              <!-- Bunded 32% HCl Containment Zone -->
-              <rect x="920" y="410" width="160" height="455" rx="8" fill="rgba(202, 138, 4, 0.06)" stroke="#ca8a04" stroke-width="1.5" stroke-dasharray="6,3" />
-              <text x="1000" y="430" fill="#a16207" font-family="var(--font-alarm)" font-size="10.5" font-weight="700" letter-spacing="0.04em" text-anchor="middle">HCl BUND (110%)</text>
-              <rect x="942" y="595" width="116" height="125" rx="4" fill="rgba(202, 138, 4, 0.08)" stroke="#ca8a04" stroke-width="1.5" />
-              <text x="1000" y="712" fill="#a16207" font-family="var(--font-alarm)" font-size="9.5" font-weight="700" text-anchor="middle">ACID DIKE WALL</text>
+                  <rect x="470" y="410" width="435" height="455" rx="4" fill="rgba(23, 26, 32, 0.015)" stroke="#d0d1d2" stroke-width="1" stroke-dasharray="6,4" />
+                  <text x="485" y="430" fill="#5c5e62" font-family="var(--font-hud)" font-size="11.5" font-weight="700" letter-spacing="0.04em">AREA 600: LEACHING &amp; FILTRATION</text>
 
-              <rect x="1095" y="410" width="490" height="455" rx="8" fill="rgba(5, 150, 105, 0.05)" stroke="rgba(5, 150, 105, 0.35)" stroke-width="1.2" stroke-dasharray="6,4" />
-              <text x="1110" y="430" fill="#047857" font-family="var(--font-hud)" font-size="12" font-weight="700" letter-spacing="0.04em">AREA 700: BASIFICATION, COOLING &amp; PAC STORAGE</text>
+                  <!-- Bunded 32% HCl Containment Zone -->
+                  <rect x="920" y="410" width="160" height="455" rx="4" fill="rgba(180, 83, 9, 0.03)" stroke="#b45309" stroke-width="1.2" stroke-dasharray="6,3" />
+                  <text x="1000" y="430" fill="#b45309" font-family="var(--font-alarm)" font-size="10" font-weight="700" letter-spacing="0.04em" text-anchor="middle">HCl BUND (110%)</text>
+                  <rect x="942" y="595" width="116" height="125" rx="3" fill="rgba(180, 83, 9, 0.04)" stroke="#b45309" stroke-width="1.2" />
+                  <text x="1000" y="712" fill="#b45309" font-family="var(--font-alarm)" font-size="9" font-weight="700" text-anchor="middle">ACID DIKE WALL</text>
 
-              <!-- ASME A13.1 Legend Strip -->
-              <text x="35" y="882" fill="#475569" font-family="var(--font-mono)" font-size="10" font-weight="600">
-                ASME A13.1 COLOR STANDARD:  ■ YELLOW = 32% HCl / LPG Fuel   |   ■ GREEN = Process Water   |   ■ BLUE = ETP Effluent   |   ■ AMBER = Ore / Slurry   |   ■ TEAL = PAC Product   |   ■ SLATE = Flue Gas
-              </text>
-            </g>
+                  <rect x="1095" y="410" width="490" height="455" rx="4" fill="rgba(23, 26, 32, 0.015)" stroke="#d0d1d2" stroke-width="1" stroke-dasharray="6,4" />
+                  <text x="1110" y="430" fill="#5c5e62" font-family="var(--font-hud)" font-size="11.5" font-weight="700" letter-spacing="0.04em">AREA 700: BASIFICATION, COOLING &amp; PAC STORAGE</text>
+                </g>
 
             <!-- PIPELINES LAYER (Strict Orthogonal Nozzle-Snapped Routing) -->
             <g id="pfd-pipelines-layer">
@@ -413,6 +418,14 @@ export class PfdRenderer {
           </g>
         </svg>
       </div>
+          ${PipSymbols.renderSheetSidePane({
+            dwgNo: 'PAC-PFD-000-001',
+            title: 'Master Plant Process Flow Diagram (Areas 100–700)',
+            sheetType: 'PFD',
+            isOpen: this.showSheetPane
+          })}
+        </div>
+      </div>
     `;
 
     this.svg = document.getElementById("pfd-svg");
@@ -420,6 +433,36 @@ export class PfdRenderer {
   }
 
   setupInteractions() {
+    // 0. Toolbar Zoom & Right Sheet Pane Toggle
+    const zoomInBtn = this.container.querySelector("#pfd-zoom-in");
+    const zoomOutBtn = this.container.querySelector("#pfd-zoom-out");
+    const zoomResetBtn = this.container.querySelector("#pfd-zoom-reset");
+    const togglePaneBtn = this.container.querySelector("#pfd-toggle-sheet-pane");
+    const closePaneBtn = this.container.querySelector("#sheet-pane-close-btn");
+    const sheetPane = this.container.querySelector(".pid-sheet-pane");
+    const canvasWrap = this.container.querySelector("#pfd-canvas-wrap") || this.container;
+
+    const syncSheetPane = () => {
+      if (sheetPane) sheetPane.classList.toggle("collapsed", !this.showSheetPane);
+      if (togglePaneBtn) togglePaneBtn.classList.toggle("btn-primary", this.showSheetPane);
+    };
+
+    if (zoomInBtn) zoomInBtn.addEventListener("click", () => this.zoomIn());
+    if (zoomOutBtn) zoomOutBtn.addEventListener("click", () => this.zoomOut());
+    if (zoomResetBtn) zoomResetBtn.addEventListener("click", () => this.resetView());
+    if (togglePaneBtn) {
+      togglePaneBtn.addEventListener("click", () => {
+        this.showSheetPane = !this.showSheetPane;
+        syncSheetPane();
+      });
+    }
+    if (closePaneBtn) {
+      closePaneBtn.addEventListener("click", () => {
+        this.showSheetPane = false;
+        syncSheetPane();
+      });
+    }
+
     // 1. Click on Stream Badges AND Interactive Pipelines
     this.container.querySelectorAll(".stream-badge, .interactive-stream, .pipeline[data-stream]").forEach((el) => {
       el.addEventListener("click", (e) => {
@@ -440,11 +483,11 @@ export class PfdRenderer {
       });
     });
 
-    // 3. Pan and Zoom Handlers
-    this.container.addEventListener("wheel", (e) => {
+    // 3. Pan and Zoom Handlers (scoped to canvasWrap so right sheet pane scrolls cleanly)
+    canvasWrap.addEventListener("wheel", (e) => {
       e.preventDefault();
       const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9;
-      const rect = this.container.getBoundingClientRect();
+      const rect = canvasWrap.getBoundingClientRect();
       const mouseX = e.clientX - rect.left;
       const mouseY = e.clientY - rect.top;
 
@@ -455,7 +498,7 @@ export class PfdRenderer {
       this.updateTransform();
     }, { passive: false });
 
-    this.container.addEventListener("mousedown", (e) => {
+    canvasWrap.addEventListener("mousedown", (e) => {
       if (e.target.closest(".stream-badge") || e.target.closest(".equipment-group") || e.target.closest(".pipeline")) return;
       this.isDragging = true;
       this.startX = e.clientX - this.panX;
@@ -477,7 +520,7 @@ export class PfdRenderer {
     let initialPinchDistance = null;
     let initialPinchZoom = 1.0;
 
-    this.container.addEventListener("touchstart", (e) => {
+    canvasWrap.addEventListener("touchstart", (e) => {
       if (e.touches.length === 1) {
         if (e.target.closest(".stream-badge") || e.target.closest(".equipment-group") || e.target.closest(".pipeline")) return;
         this.isDragging = true;
@@ -492,7 +535,7 @@ export class PfdRenderer {
       }
     }, { passive: false });
 
-    this.container.addEventListener("touchmove", (e) => {
+    canvasWrap.addEventListener("touchmove", (e) => {
       if (e.touches.length === 1 && this.isDragging) {
         e.preventDefault();
         this.panX = e.touches[0].clientX - this.startX;
@@ -509,7 +552,7 @@ export class PfdRenderer {
       }
     }, { passive: false });
 
-    this.container.addEventListener("touchend", (e) => {
+    canvasWrap.addEventListener("touchend", (e) => {
       if (e.touches.length === 0) {
         this.isDragging = false;
         initialPinchDistance = null;
@@ -521,7 +564,7 @@ export class PfdRenderer {
       }
     });
 
-    this.container.addEventListener("touchcancel", () => {
+    canvasWrap.addEventListener("touchcancel", () => {
       this.isDragging = false;
       initialPinchDistance = null;
     });

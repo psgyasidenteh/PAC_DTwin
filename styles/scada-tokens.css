@@ -1,43 +1,43 @@
 /* ==========================================================================
    SCADA TOKENS & SYSTEM DESIGN PALETTE
-   Industrial Daylight Light Theme (Mission-Control Chemical Digital Twin)
+   Tesla-Inspired Minimalist Light Theme (Industrial Chemical Digital Twin)
    Typography: Space Grotesk, Rajdhani, Barlow (+ Condensed), Chakra Petch, IBM Plex Mono
    ========================================================================== */
 
 :root,
 [data-theme="light"] {
   /* ========================================================================
-     INDUSTRIAL DAYLIGHT LIGHT THEME
+     MINIMALIST MONOCHROME LIGHT THEME
      ======================================================================== */
-  --bg-app: #f1f5f9;
+  --bg-app: #ffffff;
   --bg-surface-0: #ffffff;
-  --bg-surface-1: #f8fafc;
-  --bg-surface-2: #f1f5f9;
-  --bg-surface-3: #e2e8f0;
-  --bg-surface-glass: rgba(255, 255, 255, 0.94);
-  --bg-surface-hover: rgba(15, 23, 42, 0.04);
-  --bg-surface-active: rgba(2, 132, 199, 0.10);
+  --bg-surface-1: #f7f7f7;
+  --bg-surface-2: #f0f0f0;
+  --bg-surface-3: #e5e5e5;
+  --bg-surface-glass: rgba(255, 255, 255, 0.96);
+  --bg-surface-hover: #f4f4f4;
+  --bg-surface-active: #ebebeb;
 
-  /* Crisp Structural Borders */
-  --border-subtle: #e2e8f0;
-  --border-medium: #cbd5e1;
-  --border-strong: #94a3b8;
-  --border-cyan: rgba(2, 132, 199, 0.35);
-  --border-emerald: rgba(5, 150, 105, 0.35);
-  --border-amber: rgba(217, 119, 6, 0.35);
-  --border-rose: rgba(225, 29, 72, 0.35);
+  /* Crisp Minimal Structural Borders */
+  --border-subtle: #e5e5e5;
+  --border-medium: #d0d1d2;
+  --border-strong: #393c41;
+  --border-cyan: #d0d1d2;
+  --border-emerald: #bbf7d0;
+  --border-amber: #fde68a;
+  --border-rose: #fecaca;
 
-  /* Precision Engineering Accents */
-  --color-cyan: #0284c7;
-  --color-cyan-glow: rgba(2, 132, 199, 0.28);
-  --color-teal: #0d9488;
-  --color-emerald: #059669;
-  --color-amber: #d97706;
-  --color-rose: #e11d48;
-  --color-blue: #2563eb;
-  --color-purple: #7c3aed;
+  /* Restrained Functional Accents (Tesla Palette) */
+  --color-cyan: #3e6ae1;
+  --color-cyan-glow: rgba(62, 106, 225, 0.12);
+  --color-teal: #0f766e;
+  --color-emerald: #127a48;
+  --color-amber: #b45309;
+  --color-rose: #c91d22;
+  --color-blue: #3e6ae1;
+  --color-purple: #5c5e62;
 
-  /* Chemical Process Piping Palette (ASME A13.1 High-Contrast on Light) */
+  /* Chemical Process Piping Palette (ASME A13.1 High-Contrast on White) */
   --pipe-bauxite-slurry: #b45309;
   --pipe-calcined-ore: #c2410c;
   --pipe-hcl-acid: #ca8a04;
@@ -58,20 +58,20 @@
   --font-alarm: 'Chakra Petch', 'IBM Plex Mono', sans-serif;
   --font-mono: 'IBM Plex Mono', 'SF Mono', 'Fira Code', monospace;
 
-  --text-primary: #0f172a;
-  --text-secondary: #334155;
-  --text-tertiary: #64748b;
+  --text-primary: #171a20;
+  --text-secondary: #5c5e62;
+  --text-tertiary: #75777b;
   --text-inverse: #ffffff;
-  --text-cyan: #0284c7;
-  --text-emerald: #059669;
+  --text-cyan: #3e6ae1;
+  --text-emerald: #127a48;
   --text-amber: #b45309;
-  --text-rose: #e11d48;
+  --text-rose: #c91d22;
 
   /* Subtle Semantic Fill Tokens */
-  --bg-cyan-subtle: rgba(2, 132, 199, 0.10);
-  --bg-emerald-subtle: rgba(5, 150, 105, 0.10);
-  --bg-amber-subtle: rgba(217, 119, 6, 0.10);
-  --bg-rose-subtle: rgba(225, 29, 72, 0.10);
+  --bg-cyan-subtle: rgba(62, 106, 225, 0.08);
+  --bg-emerald-subtle: rgba(18, 122, 72, 0.07);
+  --bg-amber-subtle: rgba(180, 83, 9, 0.07);
+  --bg-rose-subtle: rgba(201, 29, 34, 0.07);
 
   /* Spacing Scale (4pt/8pt Base Unit) */
   --space-1: 4px;
@@ -83,25 +83,25 @@
   --space-8: 32px;
   --space-10: 40px;
 
-  /* Concentric Border Radii */
+  /* Sharp Tesla Geometry Radii */
   --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 20px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
   --radius-full: 9999px;
 
-  /* Elevation Shadows */
-  --shadow-elevation-1: 0 1px 3px rgba(15, 23, 42, 0.08);
-  --shadow-elevation-2: 0 4px 14px -2px rgba(15, 23, 42, 0.12);
-  --shadow-card: 0 6px 20px -4px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.8);
-  --shadow-panel: -8px 0 28px rgba(15, 23, 42, 0.12);
-  --backdrop-blur: blur(16px) saturate(160%);
+  /* Flat Minimal Elevation */
+  --shadow-elevation-1: none;
+  --shadow-elevation-2: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --shadow-card: none;
+  --shadow-panel: -4px 0 24px rgba(0, 0, 0, 0.08);
+  --backdrop-blur: blur(12px);
 
   /* Layout Viewport Geometry */
-  --header-height: 60px;
-  --kpi-ribbon-height: 46px;
-  --sidebar-width: 270px;
+  --header-height: 58px;
+  --kpi-ribbon-height: 44px;
+  --sidebar-width: 264px;
 }
 
 /* Base Reset */

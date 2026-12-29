@@ -6,7 +6,7 @@
  * Conforming to PIP PIC001, ISO 10628-2, DIN 28004, ISA-5.1 and IEC 62424.
  */
 
-import { PipSymbols } from './pipSymbols.js?v=2.8.0';
+import { PipSymbols } from './pipSymbols.js?v=3.0.0';
 
 export class PidRenderer {
   constructor(containerId, engine, onSelectInstrument, onSelectEquipment, onSelectStream) {
@@ -17,6 +17,7 @@ export class PidRenderer {
     this.onSelectStream = onSelectStream;
 
     this.currentArea = 600; // Default to Area 600 (Acid Leaching)
+    this.showSheetPane = window.innerWidth > 1024;
     this.layers = {
       piping: true,
       equipment: true,
@@ -123,15 +124,15 @@ export class PidRenderer {
     this.container.innerHTML = `
       <div class="pid-workspace" style="display: flex; flex-direction: column; width: 100%; height: 100%; position: relative; overflow: hidden;">
         <!-- P&ID SUB-HEADER & CONTROLS -->
-        <div class="pid-toolbar" style="height: 52px; min-height: 52px; background: var(--bg-surface-1); backdrop-filter: var(--backdrop-blur); border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; padding-inline: var(--space-4); z-index: 10;">
-          <div style="display: flex; align-items: center; gap: var(--space-3);">
-            <span style="font-size: 13px; font-weight: 700; color: var(--text-cyan); font-family: var(--font-mono);">${areaTitles[this.currentArea]}</span>
+        <div class="pid-toolbar" style="height: 48px; min-height: 48px; background: #ffffff; border-bottom: 1px solid #e5e5e5; display: flex; align-items: center; justify-content: space-between; padding-inline: var(--space-4); z-index: 10;">
+          <div style="display: flex; align-items: center; gap: var(--space-3); min-width: 0;">
+            <span style="font-size: 12.5px; font-weight: 600; color: var(--text-primary); font-family: var(--font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${areaTitles[this.currentArea]}</span>
           </div>
 
           <!-- Area Selector Buttons -->
-          <div style="display: flex; align-items: center; gap: 6px;">
+          <div style="display: flex; align-items: center; gap: 4px;">
             ${[100, 200, 300, 400, 500, 600, 700].map(area => `
-              <button class="btn-control pid-area-btn ${this.currentArea === area ? 'btn-primary' : ''}" data-area="${area}" style="height: 32px; min-height: 32px; padding-inline: 10px; font-size: 11px;">
+              <button class="btn-control pid-area-btn ${this.currentArea === area ? 'btn-primary' : ''}" data-area="${area}" style="height: 28px; min-height: 28px; padding-inline: 9px; font-size: 11px;">
                 A-${area}
               </button>
             `).join('')}
@@ -139,55 +140,58 @@ export class PidRenderer {
 
           <!-- Layer Visibility Toggles -->
           <div style="display: flex; align-items: center; gap: var(--space-3); font-size: 11px;">
-            <label style="display: flex; align-items: center; gap: 6px; color: var(--text-secondary); cursor: pointer; user-select: none;">
-              <input type="checkbox" class="layer-toggle" data-layer="piping" ${this.layers.piping ? 'checked' : ''} style="accent-color: var(--color-cyan);" />
+            <label style="display: flex; align-items: center; gap: 5px; color: var(--text-secondary); cursor: pointer; user-select: none;">
+              <input type="checkbox" class="layer-toggle" data-layer="piping" ${this.layers.piping ? 'checked' : ''} style="accent-color: #171a20;" />
               Piping
             </label>
-            <label style="display: flex; align-items: center; gap: 6px; color: var(--text-secondary); cursor: pointer; user-select: none;">
-              <input type="checkbox" class="layer-toggle" data-layer="equipment" ${this.layers.equipment ? 'checked' : ''} style="accent-color: var(--color-cyan);" />
+            <label style="display: flex; align-items: center; gap: 5px; color: var(--text-secondary); cursor: pointer; user-select: none;">
+              <input type="checkbox" class="layer-toggle" data-layer="equipment" ${this.layers.equipment ? 'checked' : ''} style="accent-color: #171a20;" />
               Equipment
             </label>
-            <label style="display: flex; align-items: center; gap: 6px; color: var(--text-secondary); cursor: pointer; user-select: none;">
-              <input type="checkbox" class="layer-toggle" data-layer="instrumentation" ${this.layers.instrumentation ? 'checked' : ''} style="accent-color: var(--color-cyan);" />
+            <label style="display: flex; align-items: center; gap: 5px; color: var(--text-secondary); cursor: pointer; user-select: none;">
+              <input type="checkbox" class="layer-toggle" data-layer="instrumentation" ${this.layers.instrumentation ? 'checked' : ''} style="accent-color: #171a20;" />
               Instruments
             </label>
-            <label style="display: flex; align-items: center; gap: 6px; color: var(--text-secondary); cursor: pointer; user-select: none;">
-              <input type="checkbox" class="layer-toggle" data-layer="interlocks" ${this.layers.interlocks ? 'checked' : ''} style="accent-color: var(--color-rose);" />
+            <label style="display: flex; align-items: center; gap: 5px; color: var(--text-secondary); cursor: pointer; user-select: none;">
+              <input type="checkbox" class="layer-toggle" data-layer="interlocks" ${this.layers.interlocks ? 'checked' : ''} style="accent-color: #c91d22;" />
               Interlocks
             </label>
             <div style="display: flex; gap: 4px; margin-left: var(--space-2);">
-              <button id="pid-zoom-in" class="btn-control" style="height: 32px; width: 32px; min-height: 32px; padding: 0; justify-content: center; font-size: 14px;">+</button>
-              <button id="pid-zoom-out" class="btn-control" style="height: 32px; width: 32px; min-height: 32px; padding: 0; justify-content: center; font-size: 14px;">-</button>
-              <button id="pid-zoom-reset" class="btn-control" style="height: 32px; min-height: 32px; padding-inline: 8px; font-size: 10px;">Reset</button>
+              <button id="pid-zoom-in" class="btn-control" style="height: 28px; width: 28px; min-height: 28px; padding: 0; justify-content: center; font-size: 13px;">+</button>
+              <button id="pid-zoom-out" class="btn-control" style="height: 28px; width: 28px; min-height: 28px; padding: 0; justify-content: center; font-size: 13px;">-</button>
+              <button id="pid-zoom-reset" class="btn-control" style="height: 28px; min-height: 28px; padding-inline: 8px; font-size: 10.5px;">Reset</button>
+              <button id="pid-toggle-sheet-pane" class="btn-control ${this.showSheetPane ? 'btn-primary' : ''}" style="height: 28px; min-height: 28px; padding-inline: 10px; font-size: 10.5px;">Sheet Block</button>
             </div>
           </div>
         </div>
 
-        <!-- SVG CANVAS -->
-        <div id="pid-canvas-wrap" style="flex: 1; width: 100%; height: calc(100% - 52px); position: relative; overflow: hidden; cursor: grab;">
-          <svg id="pid-svg" class="flowsheet-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet">
-            <defs>
-              <pattern id="pid-grid-pattern" width="40" height="40" patternUnits="userSpaceOnUse">
-                <path d="M 40 0 L 0 0 0 40" fill="none" class="svg-grid-pattern" />
-              </pattern>
+        <!-- SVG CANVAS + RIGHT SHEET PANE -->
+        <div class="flowsheet-sheet-layout">
+          <div id="pid-canvas-wrap" class="flowsheet-canvas-area">
+            <svg id="pid-svg" class="flowsheet-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet">
+              <defs>
+                <pattern id="pid-grid-pattern" width="40" height="40" patternUnits="userSpaceOnUse">
+                  <path d="M 40 0 L 0 0 0 40" fill="none" class="svg-grid-pattern" />
+                </pattern>
 
-              <!-- PIP PIC001 / ISA-5.1 / ISO 10628-2 Symbol Library -->
-              ${PipSymbols.getDefs()}
-            </defs>
+                <!-- PIP PIC001 / ISA-5.1 / ISO 10628-2 Symbol Library -->
+                ${PipSymbols.getDefs()}
+              </defs>
 
-            <rect width="100%" height="100%" fill="url(#pid-grid-pattern)" />
+              <rect width="100%" height="100%" fill="url(#pid-grid-pattern)" />
 
-            <g id="pid-transform-group">
-              ${PipSymbols.renderCadFrame({
-                dwgNo: `PAC-PID-${this.currentArea}-001`,
-                title: areaTitles[this.currentArea],
-                width: 1600,
-                height: 900,
-                showLegend: true
-              })}
-              ${this.renderAreaSvg(this.currentArea)}
-            </g>
-          </svg>
+              <g id="pid-transform-group">
+                ${PipSymbols.renderCadFrame({ width: 1600, height: 900 })}
+                ${this.renderAreaSvg(this.currentArea)}
+              </g>
+            </svg>
+          </div>
+          ${PipSymbols.renderSheetSidePane({
+            dwgNo: `PAC-PID-${this.currentArea}-001`,
+            title: areaTitles[this.currentArea],
+            sheetType: 'P&ID',
+            isOpen: this.showSheetPane
+          })}
         </div>
       </div>
     `;
@@ -1259,13 +1263,34 @@ export class PidRenderer {
       });
     });
 
-    // 6. Zoom Controls
+    // 6. Zoom Controls & Right Sheet Pane Toggle
     const zoomInBtn = this.container.querySelector("#pid-zoom-in");
     const zoomOutBtn = this.container.querySelector("#pid-zoom-out");
     const zoomResetBtn = this.container.querySelector("#pid-zoom-reset");
+    const togglePaneBtn = this.container.querySelector("#pid-toggle-sheet-pane");
+    const closePaneBtn = this.container.querySelector("#sheet-pane-close-btn");
+    const sheetPane = this.container.querySelector(".pid-sheet-pane");
+
+    const syncSheetPane = () => {
+      if (sheetPane) sheetPane.classList.toggle("collapsed", !this.showSheetPane);
+      if (togglePaneBtn) togglePaneBtn.classList.toggle("btn-primary", this.showSheetPane);
+    };
+
     if (zoomInBtn) zoomInBtn.addEventListener("click", () => this.zoomIn());
     if (zoomOutBtn) zoomOutBtn.addEventListener("click", () => this.zoomOut());
     if (zoomResetBtn) zoomResetBtn.addEventListener("click", () => this.resetView());
+    if (togglePaneBtn) {
+      togglePaneBtn.addEventListener("click", () => {
+        this.showSheetPane = !this.showSheetPane;
+        syncSheetPane();
+      });
+    }
+    if (closePaneBtn) {
+      closePaneBtn.addEventListener("click", () => {
+        this.showSheetPane = false;
+        syncSheetPane();
+      });
+    }
 
     // 7. Pan and Zoom Handlers
     const canvasWrap = this.container.querySelector("#pid-canvas-wrap");

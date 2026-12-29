@@ -23,7 +23,7 @@
 
 /* Grid & Guidelines */
 .svg-grid-pattern {
-  stroke: rgba(15, 23, 42, 0.06);
+  stroke: rgba(23, 26, 32, 0.045);
   stroke-width: 1;
 }
 
@@ -32,13 +32,12 @@
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: stroke-width 0.2s, stroke 0.2s;
+  transition: stroke-width 0.15s ease;
   cursor: pointer;
 }
 
 .pipeline:hover {
-  stroke-width: 6 !important;
-  filter: drop-shadow(0 0 6px currentColor);
+  stroke-width: 5.5 !important;
 }
 
 /* Dynamic Animated Flow Stroke (Better_UI / Dynamic Flow) */
@@ -123,21 +122,20 @@
 .interactive-stream {
   cursor: pointer !important;
   pointer-events: stroke !important;
-  transition: stroke-width 0.2s cubic-bezier(0.4, 0, 0.2, 1), filter 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: stroke-width 0.15s ease;
 }
 
 .interactive-stream:hover {
-  stroke-width: 6px !important;
-  filter: drop-shadow(0 0 8px var(--color-cyan, #06b6d4)) !important;
+  stroke-width: 5.5px !important;
 }
 
 .stream-flag {
   cursor: pointer;
-  transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), filter 0.15s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.stream-flag:hover {
-  filter: drop-shadow(0 0 8px var(--color-cyan, #06b6d4));
+.stream-flag:hover .stream-badge-rect {
+  stroke: #171a20;
+  stroke-width: 1.8;
 }
 
 /* Flow Arrows */
@@ -148,34 +146,25 @@
 /* Stream Callout Badges */
 .stream-badge {
   cursor: pointer;
-  transition: filter 0.15s ease;
-}
-
-.stream-badge:hover {
-  filter: drop-shadow(0 2px 6px rgba(15, 23, 42, 0.18));
 }
 
 .stream-badge:hover .stream-badge-rect {
-  stroke: var(--color-cyan);
+  stroke: #171a20;
   stroke-width: 1.8;
-  fill: rgba(2, 132, 199, 0.10);
-}
-
-.stream-badge:active {
-  filter: drop-shadow(0 2px 10px rgba(15, 23, 42, 0.25));
+  fill: #f4f4f4;
 }
 
 .stream-badge-rect {
-  fill: var(--bg-surface-0);
-  stroke: var(--border-medium);
-  stroke-width: 1.5;
-  rx: 4;
+  fill: #ffffff;
+  stroke: #5c5e62;
+  stroke-width: 1.3;
+  rx: 3;
   transition: stroke 0.15s ease, fill 0.15s ease;
 }
 
 .stream-badge-rect.active {
-  stroke: var(--color-cyan);
-  fill: rgba(56, 189, 248, 0.15);
+  stroke: #171a20;
+  fill: #f0f0f0;
 }
 
 .stream-badge-text {
@@ -191,23 +180,18 @@
 /* Equipment Styling */
 .equipment-group {
   cursor: pointer;
-  transition: filter 0.15s ease;
 }
 
 .equipment-group:hover .equipment-body {
-  filter: drop-shadow(0 4px 14px rgba(15, 23, 42, 0.16));
-  stroke: var(--color-cyan) !important;
-}
-
-.equipment-group:active .equipment-body {
-  filter: drop-shadow(0 4px 18px rgba(15, 23, 42, 0.22));
+  stroke: #171a20 !important;
+  stroke-width: 2.3;
 }
 
 .equipment-body {
-  fill: var(--bg-surface-0);
-  stroke: var(--border-strong);
-  stroke-width: 2;
-  transition: stroke 0.15s ease, fill 0.15s ease, filter 0.15s ease;
+  fill: #ffffff;
+  stroke: #393c41;
+  stroke-width: 1.8;
+  transition: stroke 0.15s ease, fill 0.15s ease;
 }
 
 .equipment-accent {
@@ -314,35 +298,26 @@
 /* ISA-5.1 Instrument Bubbles */
 .instrument-bubble {
   cursor: pointer;
-  transition: filter 0.15s ease;
-}
-
-.instrument-bubble:hover {
-  filter: drop-shadow(0 0 10px var(--color-cyan-glow));
 }
 
 .instrument-bubble:hover circle {
-  stroke: var(--color-cyan) !important;
-  stroke-width: 2.5px;
+  stroke: #171a20 !important;
+  stroke-width: 2px;
 }
 
 .instrument-bubble:hover rect {
-  stroke: var(--color-cyan) !important;
-  fill: var(--bg-surface-2) !important;
-}
-
-.instrument-bubble:active {
-  filter: drop-shadow(0 0 14px var(--color-cyan)) brightness(1.25);
+  stroke: #171a20 !important;
+  fill: #f4f4f4 !important;
 }
 
 .instrument-circle {
-  fill: var(--bg-surface-0);
-  stroke: var(--border-cyan);
-  stroke-width: 1.5;
+  fill: #ffffff;
+  stroke: #3e6ae1;
+  stroke-width: 1.4;
 }
 
 .instrument-divider {
-  stroke: var(--border-cyan);
+  stroke: #3e6ae1;
   stroke-width: 1;
 }
 
@@ -373,100 +348,60 @@
 
 /* ==========================================================================
    PIP PIC001 / ISA-5.1 / ISO 10628-2 SYMBOL & CAD SHEET STYLES
+   Uses CSS custom properties that inherit cleanly across SVG <use> shadow trees
    ========================================================================== */
-.pip-instance path,
-.pip-instance rect,
-.pip-instance circle,
-.pip-instance ellipse,
-.pip-instance polygon {
-  fill: none;
-  stroke: var(--text-primary);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.pip-instance {
+  --pip-stroke: #171a20;
+  --pip-fill: #171a20;
+  --pip-mask: #ffffff;
+  --pip-break: #ffffff;
+  --pip-dome: #171a20;
 }
 
-.pip-instance .pip-fill {
-  fill: var(--text-primary);
-  stroke: var(--text-primary);
+.pip-safety {
+  --pip-stroke: #c91d22;
+  --pip-fill: #c91d22;
+  --pip-dome: #c91d22;
 }
 
-.pip-instance .pip-mask {
-  fill: var(--bg-surface-0);
-  stroke: var(--text-primary);
-}
-
-.pip-instance .pip-break {
-  fill: var(--bg-app);
-  stroke: none;
-}
-
-.pip-instance text {
-  fill: var(--text-primary);
-  stroke: none;
-  font-family: var(--font-hud);
-  font-weight: 700;
-}
-
-.pip-safety path,
-.pip-safety rect,
-.pip-safety circle,
-.pip-safety polygon {
-  stroke: var(--color-rose);
-}
-
-.pip-safety .pip-fill {
-  fill: var(--color-rose);
-  stroke: var(--color-rose);
-}
-
-.pip-safety text {
-  fill: var(--text-rose);
-}
-
-.pip-control .pip-control-dome {
-  stroke: var(--color-cyan);
-  fill: var(--bg-surface-0);
-}
-
-.pip-control path:not(.pip-break) {
-  stroke: var(--text-primary);
+.pip-control {
+  --pip-dome: #3e6ae1;
 }
 
 .pip-tag-label {
   font-family: var(--font-hud);
   font-size: 9.5px;
   font-weight: 700;
-  fill: var(--text-secondary);
+  fill: #393c41;
   text-anchor: middle;
   paint-order: stroke;
-  stroke: var(--bg-app);
+  stroke: #ffffff;
   stroke-width: 3px;
   stroke-linejoin: round;
 }
 
 /* ISA-5.1 DCS Shared Display Square + SIS Styling */
 .instrument-dcs-box {
-  fill: var(--bg-surface-0);
-  stroke: var(--border-cyan);
-  stroke-width: 1.5;
+  fill: #ffffff;
+  stroke: #3e6ae1;
+  stroke-width: 1.4;
 }
 
 .instrument-bubble.sis-loop .instrument-dcs-box,
 .instrument-bubble.sis-loop .instrument-circle,
 .instrument-bubble.sis-loop .instrument-divider {
-  stroke: var(--color-rose);
+  stroke: #c91d22;
 }
 
 .instrument-bubble.sis-loop .instrument-tag-text {
-  fill: var(--text-rose);
+  fill: #c91d22;
 }
 
 /* PIP PIC001 Off-Page Connectors */
 .opc-polygon {
-  fill: var(--bg-surface-0);
-  stroke: var(--border-strong);
-  stroke-width: 1.5;
+  fill: #ffffff;
+  stroke: #171a20;
+  stroke-width: 1.3;
   transition: fill 0.15s ease, stroke 0.15s ease;
 }
 
@@ -474,7 +409,7 @@
   font-family: var(--font-hud);
   font-size: 9px;
   font-weight: 700;
-  fill: var(--text-primary);
+  fill: #171a20;
   text-anchor: middle;
   dominant-baseline: middle;
 }
@@ -483,102 +418,48 @@
   font-family: var(--font-mono);
   font-size: 7px;
   font-weight: 600;
-  fill: var(--text-tertiary);
+  fill: #5c5e62;
   text-anchor: middle;
   dominant-baseline: middle;
 }
 
 .opc-link {
   cursor: pointer;
-  transition: filter 0.15s ease;
 }
 
 .opc-link:hover .opc-polygon {
-  fill: var(--bg-cyan-subtle);
-  stroke: var(--color-cyan);
+  fill: #f4f4f4;
+  stroke: #3e6ae1;
 }
 
 .opc-link:hover .opc-text-primary {
-  fill: var(--text-cyan);
+  fill: #3e6ae1;
 }
 
-/* CAD Drawing Frame, Grid Reference, Title Block & Legend Strip */
+/* CAD Drawing Frame & Grid Reference (ISO 5457) */
 .cad-frame-outer {
   fill: none;
-  stroke: var(--border-strong);
-  stroke-width: 1.8;
+  stroke: #171a20;
+  stroke-width: 1.5;
 }
 
 .cad-frame-inner {
   fill: none;
-  stroke: var(--border-medium);
-  stroke-width: 0.9;
+  stroke: #9e9fa2;
+  stroke-width: 0.75;
 }
 
 .cad-grid-tick {
-  stroke: var(--border-strong);
-  stroke-width: 1;
+  stroke: #5c5e62;
+  stroke-width: 0.9;
 }
 
 .cad-grid-label {
   font-family: var(--font-mono);
   font-size: 7.5px;
-  font-weight: 700;
-  fill: var(--text-tertiary);
+  font-weight: 600;
+  fill: #5c5e62;
   text-anchor: middle;
-}
-
-.cad-box-bg {
-  fill: var(--bg-surface-0);
-  stroke: var(--border-strong);
-  stroke-width: 1.3;
-}
-
-.cad-tb-line {
-  stroke: var(--border-medium);
-  stroke-width: 1;
-}
-
-.cad-meta-kicker {
-  font-family: var(--font-condensed);
-  font-size: 8px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  fill: var(--text-tertiary);
-}
-
-.cad-std-txt {
-  font-family: var(--font-alarm);
-  font-size: 7.5px;
-  font-weight: 700;
-  fill: var(--text-cyan);
-}
-
-.cad-title-main {
-  font-family: var(--font-display);
-  font-size: 11px;
-  font-weight: 700;
-  fill: var(--text-primary);
-}
-
-.cad-meta-sub {
-  font-family: var(--font-mono);
-  font-size: 7px;
-  fill: var(--text-tertiary);
-}
-
-.cad-dwg-no {
-  font-family: var(--font-mono);
-  font-size: 8.5px;
-  font-weight: 700;
-  fill: var(--text-primary);
-}
-
-.cad-legend-txt {
-  font-family: var(--font-hud);
-  font-size: 8.5px;
-  font-weight: 700;
-  fill: var(--text-secondary);
 }
 
 .hide-layer-electrical .electrical-element {

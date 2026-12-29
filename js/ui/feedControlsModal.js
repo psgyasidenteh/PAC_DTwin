@@ -1,7 +1,7 @@
 /**
  * PLANT FEED BOUNDARIES & DESIGN SPEC INVERSION CONTROLS
- * Staged draft buffer with explicit "▶ Run Simulation & Update Plant"
- * and "🔄 Reset & Restart Plant" execution triggers.
+ * Staged draft buffer with explicit "Run Simulation & Update Plant"
+ * and "Reset & Restart Plant" execution triggers.
  */
 
 export class FeedControlsModal {
@@ -55,26 +55,25 @@ export class FeedControlsModal {
 
       <div class="drawer-content">
         <!-- RUN SIMULATION PRIMARY ACTION BANNER -->
-        <div style="padding: 12px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(6, 182, 212, 0.15)); border: 1px solid var(--color-emerald); border-radius: var(--radius-md); display: flex; flex-direction: column; gap: 8px;">
+        <div style="padding: 12px; background: #f7f7f7; border: 1px solid #e5e5e5; border-radius: 6px; display: flex; flex-direction: column; gap: 8px;">
           <div style="display: flex; justify-content: space-between; align-items: center;">
-            <span style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-emerald);">
+            <span style="font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #171a20;">
               Execution Workflow
             </span>
-            <span id="feed-status-badge" class="status-pill" style="font-size: 9px; padding: 2px 6px; ${this.isDirty ? 'border-color: #f59e0b; color: #f59e0b;' : 'border-color: var(--color-emerald); color: var(--color-emerald);'}">
+            <span id="feed-status-badge" class="status-pill" style="font-size: 9px; padding: 2px 6px; ${this.isDirty ? 'border-color: #fde68a; color: #b45309; background: #fffbeb;' : 'border-color: #bbf7d0; color: #127a48; background: #f0fdf4;'}">
               ${this.isDirty ? 'STAGED CHANGES PENDING' : 'SYNCHRONIZED WITH PLANT'}
             </span>
           </div>
           <div style="display: flex; gap: var(--space-2);">
-            <button id="btn-run-simulation" class="btn-control btn-primary" style="flex: 2; height: 38px; font-weight: 800; font-size: 12px; background: linear-gradient(135deg, #10b981, #06b6d4); border: none; box-shadow: 0 2px 10px rgba(16, 185, 129, 0.3); justify-content: center; gap: 6px;">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-              ▶ Run Simulation & Update Plant
+            <button id="btn-run-simulation" class="btn-control btn-primary" style="flex: 2; height: 36px; font-weight: 600; font-size: 11.5px; justify-content: center; gap: 6px;">
+              Run Simulation &amp; Update Plant
             </button>
-            <button id="btn-restart-plant" class="btn-control" style="flex: 1; height: 38px; font-size: 11px; justify-content: center; background: var(--bg-surface-2); border: 1px solid var(--border-subtle);" title="Restart continuous simulation from time t=0">
-              🔄 Restart Plant
+            <button id="btn-restart-plant" class="btn-control" style="flex: 1; height: 36px; font-size: 11px; justify-content: center;" title="Restart continuous simulation from time t=0">
+              Restart Plant
             </button>
           </div>
-          <div id="feed-toast" style="display: none; font-size: 11px; color: var(--text-emerald); font-weight: 700; text-align: center; padding-top: 2px;">
-            ✓ Plant mass balance & streams updated!
+          <div id="feed-toast" style="display: none; font-size: 11px; color: #127a48; font-weight: 600; text-align: center; padding-top: 2px;">
+            Plant mass balance &amp; streams updated.
           </div>
         </div>
 
@@ -133,7 +132,7 @@ export class FeedControlsModal {
               75% Partial
             </button>
             <button type="button" class="capacity-preset-btn ${Math.abs(inputs.bauxiteFeedRateKgH - 755.99) < 30 ? 'active' : ''}" data-feed-cap="1.00" style="flex: 1; min-width: 75px; text-align: center;">
-              ★ 100% Design
+              100% Design
             </button>
             <button type="button" class="capacity-preset-btn ${inputs.bauxiteFeedRateKgH > 800 ? 'active' : ''}" data-feed-cap="1.10" style="flex: 1; min-width: 75px; text-align: center;">
               110% Stretch
@@ -331,7 +330,7 @@ export class FeedControlsModal {
       });
     }
 
-    // "▶ Run Simulation & Update Plant" button
+    // "Run Simulation & Update Plant" button
     const runBtn = this.container.querySelector("#btn-run-simulation");
     const toast = this.container.querySelector("#feed-toast");
     if (runBtn) {
@@ -342,12 +341,13 @@ export class FeedControlsModal {
         const badge = this.container.querySelector("#feed-status-badge");
         if (badge) {
           badge.textContent = "SYNCHRONIZED WITH PLANT";
-          badge.style.borderColor = "var(--color-emerald)";
-          badge.style.color = "var(--color-emerald)";
+          badge.style.borderColor = "#bbf7d0";
+          badge.style.color = "#127a48";
+          badge.style.background = "#f0fdf4";
         }
         if (toast) {
           toast.style.display = "block";
-          toast.textContent = `✓ Recalculated! Bauxite: ${this.draftInputs.bauxiteFeedRateKgH.toFixed(1)} kg/h`;
+          toast.textContent = `Recalculated. Bauxite: ${this.draftInputs.bauxiteFeedRateKgH.toFixed(1)} kg/h`;
           setTimeout(() => {
             if (toast) toast.style.display = "none";
           }, 3000);
@@ -355,7 +355,7 @@ export class FeedControlsModal {
       });
     }
 
-    // "🔄 Restart Plant" button
+    // "Restart Plant" button
     const restartBtn = this.container.querySelector("#btn-restart-plant");
     if (restartBtn) {
       restartBtn.addEventListener("click", () => {
@@ -363,7 +363,7 @@ export class FeedControlsModal {
         this.isDirty = false;
         if (toast) {
           toast.style.display = "block";
-          toast.textContent = `✓ Plant reset and running at ${this.draftInputs.bauxiteFeedRateKgH.toFixed(1)} kg/h`;
+          toast.textContent = `Plant reset and running at ${this.draftInputs.bauxiteFeedRateKgH.toFixed(1)} kg/h`;
           setTimeout(() => {
             if (toast) toast.style.display = "none";
           }, 3000);

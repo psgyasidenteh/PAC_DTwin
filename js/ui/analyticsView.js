@@ -54,18 +54,18 @@ export class AnalyticsView {
     this.container.innerHTML = `
       <div style="display: flex; flex-direction: column; width: 100%; height: 100%; overflow-y: auto; padding: var(--space-5); gap: var(--space-5); background: var(--bg-surface-0);">
         <!-- NAVIGATION SUB-HEADER -->
-        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-subtle); padding-bottom: var(--space-3);">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
           <div>
             <h2 style="font-size: 18px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.02em;">Advanced SCADA Analytics & Industrial Twin Engines</h2>
             <p style="font-size: 12px; color: var(--text-secondary);">State Observers, Kinetic Diagnostics, Plant Economics & HAZOP Contingency</p>
           </div>
-          <div style="display: flex; gap: var(--space-2);">
-            <button class="btn-control ${this.activeSubTab === 'soft-sensors' ? 'btn-primary' : ''}" data-subtab="soft-sensors">EKF Soft Sensors</button>
-            <button class="btn-control ${this.activeSubTab === 'hazop' ? 'btn-primary' : ''}" data-subtab="hazop">HAZOP Simulator</button>
-            <button class="btn-control ${this.activeSubTab === 'economics' ? 'btn-primary' : ''}" data-subtab="economics">Economics & ESG</button>
-            <button class="btn-control ${this.activeSubTab === 'streams-table' ? 'btn-primary' : ''}" data-subtab="streams-table">H&MB Stream Table</button>
-            <button class="btn-control ${this.activeSubTab === 'equipment-twin' ? 'btn-primary' : ''}" data-subtab="equipment-twin">Dual-Twin Registry</button>
-          </div>
+        </div>
+        <div class="analytics-tab-bar" role="tablist">
+          <button class="analytics-tab-btn ${this.activeSubTab === 'soft-sensors' ? 'active' : ''}" data-subtab="soft-sensors">EKF Soft Sensors</button>
+          <button class="analytics-tab-btn ${this.activeSubTab === 'hazop' ? 'active' : ''}" data-subtab="hazop">HAZOP Simulator</button>
+          <button class="analytics-tab-btn ${this.activeSubTab === 'economics' ? 'active' : ''}" data-subtab="economics">Economics &amp; ESG</button>
+          <button class="analytics-tab-btn ${this.activeSubTab === 'streams-table' ? 'active' : ''}" data-subtab="streams-table">H&amp;MB Stream Table</button>
+          <button class="analytics-tab-btn ${this.activeSubTab === 'equipment-twin' ? 'active' : ''}" data-subtab="equipment-twin">Dual-Twin Registry</button>
         </div>
 
         <!-- ACTIVE TAB CONTENT -->
@@ -93,7 +93,7 @@ export class AnalyticsView {
     if (!history || history.length < 2) {
       return `
         <svg id="ss-svg-${tag}" viewBox="0 0 260 32" style="width: 100%; height: 100%;">
-          <line x1="0" y1="16" x2="260" y2="16" stroke="rgba(56,189,248,0.25)" stroke-width="1.5" stroke-dasharray="3,3" />
+          <line x1="0" y1="16" x2="260" y2="16" stroke="#d0d1d2" stroke-width="1.5" stroke-dasharray="3,3" />
         </svg>
       `;
     }
@@ -115,8 +115,8 @@ export class AnalyticsView {
 
     return `
       <svg id="ss-svg-${tag}" viewBox="0 0 260 32" style="width: 100%; height: 100%; overflow: visible;">
-        <polyline id="ss-sparkline-${tag}" fill="none" stroke="var(--color-cyan)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" points="${polylineStr}" />
-        <circle id="ss-dot-${tag}" cx="${lastPt[0]}" cy="${lastPt[1]}" r="3" fill="#38bdf8" />
+        <polyline id="ss-sparkline-${tag}" fill="none" stroke="#171a20" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" points="${polylineStr}" />
+        <circle id="ss-dot-${tag}" cx="${lastPt[0]}" cy="${lastPt[1]}" r="3" fill="#171a20" />
       </svg>
     `;
   }
@@ -142,11 +142,11 @@ export class AnalyticsView {
     return `
       <div style="display: flex; flex-direction: column; gap: var(--space-4);">
         <!-- EKF RUNTIME BANNER -->
-        <div style="background: rgba(6, 182, 212, 0.08); border: 1px solid var(--border-cyan); border-radius: var(--radius-md); padding: var(--space-4); display: flex; align-items: center; justify-content: space-between;">
+        <div style="background: #f7f7f7; border: 1px solid #e5e5e5; border-radius: 6px; padding: var(--space-4); display: flex; align-items: center; justify-content: space-between;">
           <div>
-            <div style="font-family: var(--font-display); font-size: 14px; font-weight: 700; color: var(--color-cyan); display: flex; align-items: center; gap: var(--space-2);">
+            <div style="font-family: var(--font-display); font-size: 14px; font-weight: 700; color: #171a20; display: flex; align-items: center; gap: var(--space-2);">
               <span>Extended Kalman Filter (EKF) Industrial State Observer Suite</span>
-              <span style="font-family: var(--font-alarm); font-size: 10px; background: var(--bg-cyan-subtle); color: var(--text-cyan); padding: 2px 7px; border-radius: 4px; font-weight: 700;">14 Plant Observers</span>
+              <span style="font-family: var(--font-alarm); font-size: 10px; background: #ffffff; color: #5c5e62; border: 1px solid #e5e5e5; padding: 2px 7px; border-radius: 4px; font-weight: 600;">14 Plant Observers</span>
             </div>
             <div style="font-size: 11.5px; color: var(--text-secondary); margin-top: 3px;">
               Recursive discrete EKF with Joseph-form covariance propagation, χ² Normalized Innovation Squared (NIS) outlier gating, dynamic ±1.96σ confidence intervals, and LIMS offline assay calibration.
@@ -214,7 +214,7 @@ export class AnalyticsView {
                 <!-- Primary Estimated Value & Confidence -->
                 <div style="display: flex; align-items: baseline; justify-content: space-between;">
                   <div style="display: flex; align-items: baseline; gap: var(--space-2);">
-                    <span id="ss-val-${s.tag}" style="font-size: 28px; font-weight: 900; color: var(--color-cyan); font-family: var(--font-mono);">${estVal}</span>
+                    <span id="ss-val-${s.tag}" style="font-size: 26px; font-weight: 700; color: #171a20; font-family: var(--font-display); font-variant-numeric: tabular-nums;">${estVal}</span>
                     <span style="font-size: 13px; color: var(--text-tertiary); font-weight: 600;">${s.units}</span>
                   </div>
                   <div id="ss-ci-${s.tag}" style="font-size: 10px; font-family: var(--font-mono); color: var(--text-secondary); text-align: right;">
@@ -249,7 +249,7 @@ export class AnalyticsView {
                         data-tooltip="${this.escapeAttr(s.description)}"
                         data-tooltip-title="${s.tag} Observer Dynamics"
                         data-tooltip-cat="EKF">
-                    ℹ️ View Observer Dynamics & State Physics
+                    View Observer Dynamics &amp; State Physics
                   </span>
                 </div>
               </div>
@@ -362,7 +362,7 @@ export class AnalyticsView {
     return `
       <div style="display: flex; flex-direction: column; gap: var(--space-4);">
         <!-- HAZOP RUNTIME & SIS BANNER -->
-        <div style="background: var(--bg-rose-subtle); border: 1px solid var(--border-rose); border-radius: var(--radius-md); padding: var(--space-4); display: flex; align-items: center; justify-content: space-between;">
+        <div style="background: #f7f7f7; border: 1px solid #e5e5e5; border-radius: 6px; padding: var(--space-4); display: flex; align-items: center; justify-content: space-between;">
           <div>
             <div style="font-family: var(--font-display); font-size: 14px; font-weight: 700; color: var(--text-rose); display: flex; align-items: center; gap: var(--space-2);">
               <span>Process Safety Management (PSM) & Dynamic HAZOP Contingency Engine</span>
@@ -378,7 +378,7 @@ export class AnalyticsView {
               <span id="hazop-sif-counter">${armedCount}/5 SIFs ARMED</span>
             </span>
             ${this.hazopSim.isEsdActive ? `
-              <button id="btn-reset-esd" class="btn-control" style="background: rgba(16, 185, 129, 0.2); border-color: var(--color-emerald); color: var(--text-emerald); height: 38px; font-weight: 800;">
+              <button id="btn-reset-esd" class="btn-control" style="background: #ffffff; border-color: #bbf7d0; color: #127a48; height: 36px; font-weight: 600;">
                 RESET MASTER ESD
               </button>
             ` : `
@@ -492,7 +492,7 @@ export class AnalyticsView {
             </div>
 
             <!-- Scenario 1: Node 600.1 (Acid Digestion Runaway) -->
-            <div class="control-card" style="padding: var(--space-3); border-left: 3px solid var(--color-rose);">
+            <div class="control-card" style="padding: var(--space-3);">
               <div style="display: flex; justify-content: space-between; align-items: baseline;">
                 <span style="font-size: 12px; font-weight: 800; color: var(--color-rose);">Node 600.1: Acid Digestion Thermal Runaway</span>
                 <span class="sil-badge sil-3">SIL 3 / SIF-01</span>
@@ -511,7 +511,7 @@ export class AnalyticsView {
             </div>
 
             <!-- Scenario 2: Node 200.1 (Rotary Kiln BMS Flameout) -->
-            <div class="control-card" style="padding: var(--space-3); border-left: 3px solid var(--color-amber);">
+            <div class="control-card" style="padding: var(--space-3);">
               <div style="display: flex; justify-content: space-between; align-items: baseline;">
                 <span style="font-size: 12px; font-weight: 800; color: var(--color-amber);">Node 200.1: Rotary Kiln Burner Flameout (BMS)</span>
                 <span class="sil-badge sil-3">SIL 3 / SIF-02</span>
@@ -530,7 +530,7 @@ export class AnalyticsView {
             </div>
 
             <!-- Scenario 3: Node 300.1 (Baghouse Bag Rupture) -->
-            <div class="control-card" style="padding: var(--space-3); border-left: 3px solid #f59e0b;">
+            <div class="control-card" style="padding: var(--space-3);">
               <div style="display: flex; justify-content: space-between; align-items: baseline;">
                 <span style="font-size: 12px; font-weight: 800; color: #f59e0b;">Node 300.1: Baghouse Filter Bag Blowout</span>
                 <span class="sil-badge sil-2">SIL 2 / SIF-03</span>
@@ -549,7 +549,7 @@ export class AnalyticsView {
             </div>
 
             <!-- Scenario 4: Node 100.1 (Crusher Choke Jam) -->
-            <div class="control-card" style="padding: var(--space-3); border-left: 3px solid var(--color-cyan);">
+            <div class="control-card" style="padding: var(--space-3);">
               <div style="display: flex; justify-content: space-between; align-items: baseline;">
                 <span style="font-size: 12px; font-weight: 800; color: var(--color-cyan);">Node 100.1: Jaw Crusher Cavity Choke Jam</span>
                 <span class="sil-badge sil-1">SIL 1 / SIF-04</span>
@@ -568,7 +568,7 @@ export class AnalyticsView {
             </div>
 
             <!-- Scenario 5: Node 700.1 (Basification Flash Gelation) -->
-            <div class="control-card" style="padding: var(--space-3); border-left: 3px solid var(--color-emerald);">
+            <div class="control-card" style="padding: var(--space-3);">
               <div style="display: flex; justify-content: space-between; align-items: baseline;">
                 <span style="font-size: 12px; font-weight: 800; color: var(--color-emerald);">Node 700.1: Basification Reagent Flash Gelation</span>
                 <span class="sil-badge sil-2">SIL 2 / SIF-05</span>
@@ -587,7 +587,7 @@ export class AnalyticsView {
             </div>
 
             <!-- Scenario 6: Node 500.1 (Hydrocyclone Spigot Plug) -->
-            <div class="control-card" style="padding: var(--space-3); border-left: 3px solid #8b5cf6;">
+            <div class="control-card" style="padding: var(--space-3);">
               <div style="display: flex; justify-content: space-between; align-items: baseline;">
                 <span style="font-size: 12px; font-weight: 800; color: #a78bfa;">Node 500.1: Hydrocyclone Apex Blockage</span>
                 <span class="sil-badge sil-1">SIL 1 / BPCS</span>
@@ -606,7 +606,7 @@ export class AnalyticsView {
             </div>
 
             <!-- Scenario 7: Node 400.1 (Magnetic Separator Coil Overheat) -->
-            <div class="control-card" style="padding: var(--space-3); border-left: 3px solid #e11d48;">
+            <div class="control-card" style="padding: var(--space-3);">
               <div style="display: flex; justify-content: space-between; align-items: baseline;">
                 <span style="font-size: 12px; font-weight: 800; color: #fb7185;">Node 400.1: WHIMS Separator Coil Overheat</span>
                 <span class="sil-badge sil-1">SIL 1 / BPCS</span>
@@ -818,7 +818,7 @@ export class AnalyticsView {
                   ${effects.map(e => {
                     const isLinked = matrix[c.id]?.includes(e.id);
                     return `
-                      <td style="font-family: var(--font-mono); font-weight: 800; font-size: 13px; color: ${isLinked ? 'var(--color-rose)' : 'rgba(255,255,255,0.06)'}; background: ${isLinked ? 'rgba(225,29,72,0.08)' : 'transparent'};">
+                      <td style="font-family: var(--font-mono); font-weight: 800; font-size: 13px; color: ${isLinked ? 'var(--color-rose)' : '#d0d1d2'}; background: ${isLinked ? 'rgba(225,29,72,0.08)' : 'transparent'};">
                         ${isLinked ? 'X' : '·'}
                       </td>
                     `;
@@ -887,7 +887,7 @@ export class AnalyticsView {
                           <span style="display: inline-block; font-size: 8px; background: #be123c; color: #fff; padding: 1px 3px; border-radius: 2px; margin: 1px;">${n.nodeId.replace('NODE-', '')}</span>
                         `).join('')}
                         ${residualNodes.map(n => `
-                          <span style="display: inline-block; font-size: 8px; background: #047857; color: #fff; padding: 1px 3px; border-radius: 2px; margin: 1px;">✓${n.nodeId.replace('NODE-', '')}</span>
+                          <span style="display: inline-block; font-size: 8px; background: #047857; color: #fff; padding: 1px 3px; border-radius: 2px; margin: 1px;">${n.nodeId.replace('NODE-', '')}</span>
                         `).join('')}
                       </td>
                     `;
@@ -907,7 +907,7 @@ export class AnalyticsView {
               <span>Medium Risk (8–14): SIF SIL 1 or BPCS</span>
             </div>
             <div style="display: flex; align-items: center; gap: 6px;">
-              <span style="width: 12px; height: 12px; background: rgba(16, 185, 129, 0.4); border: 1px solid #34d399; border-radius: 2px;"></span>
+              <span style="width: 12px; height: 12px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 2px;"></span>
               <span>Low Risk (1–7): Normal Operations</span>
             </div>
           </div>
@@ -1379,7 +1379,7 @@ export class AnalyticsView {
 
                 <div style="margin-top: 2px; margin-bottom: 2px;">
                   <span class="tooltip-pill-compact" style="font-size: 9.5px; padding: 1px 6px;" data-tooltip="${this.escapeAttr(p.desc)}" data-tooltip-title="${this.escapeAttr(p.name)}" data-tooltip-cat="FINANCIAL">
-                    ℹ️ Sensitivity Impact Details
+                    Sensitivity Impact Details
                   </span>
                 </div>
 
@@ -1434,10 +1434,10 @@ export class AnalyticsView {
                 </div>
                 <div id="capacity-explainer-text" style="font-size: 10.5px; color: var(--text-secondary); margin-top: 2px;">
                   ${(p.capacityMultiplier ?? 1.0) < 0.75 
-                    ? '⚠️ <strong style="color: var(--text-amber);">Turndown State:</strong> Fixed plant overhead ($472/h) absorbed by lower throughput rate. Scale up to achieve nominal profit margin.' 
+                    ? '<strong style="color: var(--text-amber);">Turndown State:</strong> Fixed plant overhead ($472/h) absorbed by lower throughput rate. Scale up to achieve nominal profit margin.' 
                     : ((p.capacityMultiplier ?? 1.0) >= 1.0 
-                      ? '✓ <strong style="color: var(--text-emerald);">Commercial Nameplate (31,385 TPA):</strong> Full economies of scale achieve Aspen Plus $405.26/t benchmark and +' + econ.grossMarginPercent + '% operating margin.' 
-                      : 'ℹ️ <strong style="color: var(--text-cyan);">Partial Load:</strong> Standard operational ramp-up profile.')}
+                      ? '<strong style="color: var(--text-emerald);">Commercial Nameplate (31,385 TPA):</strong> Full economies of scale achieve Aspen Plus $405.26/t benchmark and +' + econ.grossMarginPercent + '% operating margin.' 
+                      : '<strong style="color: var(--text-primary);">Partial Load:</strong> Standard operational ramp-up profile.')}
                 </div>
               </div>
             </div>
@@ -1451,7 +1451,7 @@ export class AnalyticsView {
                 75% Partial Load
               </button>
               <button class="capacity-preset-btn ${Math.abs((p.capacityMultiplier ?? 1.0) - 1.00) < 0.03 ? 'active' : ''}" data-cap-target="1.00" title="100% Commercial Design (31,385 TPA)">
-                ★ 100% Design
+                100% Design
               </button>
               <button class="capacity-preset-btn ${Math.abs((p.capacityMultiplier ?? 1.0) - 1.10) < 0.03 ? 'active' : ''}" data-cap-target="1.10" title="110% Debottlenecked Stretch (34,520 TPA)">
                 110% Stretch
@@ -1754,13 +1754,13 @@ export class AnalyticsView {
     return `
       <svg viewBox="0 0 ${w} ${h}" style="width: 100%; height: 200px; overflow: visible;">
         <!-- Zero baseline -->
-        <line x1="${padL}" y1="${zeroY}" x2="${w - padR}" y2="${zeroY}" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" stroke-dasharray="4,4" />
+        <line x1="${padL}" y1="${zeroY}" x2="${w - padR}" y2="${zeroY}" stroke="#d0d1d2" stroke-width="1.5" stroke-dasharray="4,4" />
         <text x="${padL - 6}" y="${zeroY + 3}" fill="#94a3b8" font-size="9" text-anchor="end" font-family="var(--font-mono)">$0M</text>
         <text x="${padL - 6}" y="${getY(50) + 3}" fill="#94a3b8" font-size="9" text-anchor="end" font-family="var(--font-mono)">+$50M</text>
         <text x="${padL - 6}" y="${getY(-20) + 3}" fill="#94a3b8" font-size="9" text-anchor="end" font-family="var(--font-mono)">-$20M</text>
 
         <!-- Payback Area shading (green above zero) -->
-        <polygon fill="rgba(16, 185, 129, 0.08)" points="${points.filter(p => p.valM >= 0).map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')} ${points[points.length - 1].x},${zeroY} ${points.find(p => p.valM >= 0).x},${zeroY}" />
+        <polygon fill="rgba(18, 122, 72, 0.06)" points="${points.filter(p => p.valM >= 0).map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')} ${points[points.length - 1].x},${zeroY} ${points.find(p => p.valM >= 0).x},${zeroY}" />
 
         <!-- Cumulative Cash Flow Polyline -->
         <polyline fill="none" stroke="var(--color-cyan)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polylinePts}" />
@@ -1995,7 +1995,7 @@ export class AnalyticsView {
         </div>
 
         <!-- EPA Compliance Status Strip -->
-        <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: var(--radius-md); padding: var(--space-4); display: flex; align-items: center; justify-content: space-between;">
+        <div style="background: #f7f7f7; border: 1px solid #e5e5e5; border-radius: 6px; padding: var(--space-4); display: flex; align-items: center; justify-content: space-between;">
           <div>
             <div style="font-size: 13.5px; font-weight: 700; color: var(--text-emerald); display: flex; align-items: center; gap: var(--space-2);">
               <span>Ghana EPA Act 490 Environmental Performance Certificate</span>
@@ -2338,7 +2338,7 @@ export class AnalyticsView {
               <span style="font-size: 10px; color: var(--text-secondary);">RUL &lt; 3,500h</span>
             </div>
             <div style="font-size: 10px; color: var(--text-secondary); margin-top: 3px;">
-              ${vibAlertCount > 0 ? '⚠️ High Vibration Detected' : '✓ Zero ISO 10816 Zone C/D Violations'}
+              ${vibAlertCount > 0 ? 'High Vibration Detected' : 'Zero ISO 10816 Zone C/D Violations'}
             </div>
           </div>
         </div>
@@ -2356,7 +2356,7 @@ export class AnalyticsView {
                 <span class="tooltip-info-badge"
                       data-tooltip="Architecture conforming to IIC Lin et al. (2021) and ISO 15926 / DEXPI. Decouples physical machinery degradation (EDT) from in-situ chemical kinetics and product CQAs (PiP)."
                       data-tooltip-title="IIC Dual-Twin Architecture"
-                      data-tooltip-cat="IIC STANDARDS">ⓘ</span>
+                      data-tooltip-cat="IIC STANDARDS">i</span>
               </div>
               <p style="font-size: 11px; color: var(--text-secondary); margin: 2px 0 0 0;">
                 Real-time decoupling: Machinery telemetry (EDT) vs in-situ chemical transformations & GWCL specs (PiP).
@@ -2365,11 +2365,11 @@ export class AnalyticsView {
 
             <!-- Right: Quick Fleet Actions -->
             <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-              <button id="btn-overhaul-fleet" class="btn-control" style="font-size: 11px; padding: 4px 10px; background: var(--bg-cyan-subtle); color: var(--text-cyan); border: 1px solid var(--border-cyan);" data-tooltip="Overhaul all 18 plant machinery assets: resets component wear to 0%, restores full rated RUL, and logs an ISA-18.2 maintenance audit record." data-tooltip-title="Fleet Overhaul" data-tooltip-cat="APM">
-                🛠️ Fleet Overhaul (Reset Wear)
+              <button id="btn-overhaul-fleet" class="btn-control" style="font-size: 11px; padding: 4px 10px; background: #ffffff; color: #171a20; border: 1px solid #d0d1d2;" data-tooltip="Overhaul all 18 plant machinery assets: resets component wear to 0%, restores full rated RUL, and logs an ISA-18.2 maintenance audit record." data-tooltip-title="Fleet Overhaul" data-tooltip-cat="APM">
+                Fleet Overhaul (Reset Wear)
               </button>
               <button id="btn-export-dualtwin-csv" class="btn-control" style="font-size: 11px; padding: 4px 10px; background: var(--bg-surface-2); color: var(--text-primary); border: 1px solid var(--border-medium);" data-tooltip="Export complete 18-asset dual-twin registry with all ISO 15926 classes, operating status, wear, RUL, PiP kinetics, CQAs, and DEXPI stream links." data-tooltip-title="CSV Export" data-tooltip-cat="DEXPI">
-                📥 Export Registry (CSV)
+                Export Registry (CSV)
               </button>
             </div>
           </div>
@@ -2437,7 +2437,7 @@ export class AnalyticsView {
         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-subtle); padding-bottom: 8px;">
           <div>
             <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="stream-badge-rect" style="padding: 2px 8px; border-radius: 4px; border: 1px solid var(--border-cyan); font-family: var(--font-mono); font-weight: 800; font-size: 13px; color: var(--color-cyan);">
+              <span style="padding: 2px 8px; border-radius: 4px; background: #f4f4f4; border: 1px solid #e5e5e5; font-family: var(--font-mono); font-weight: 700; font-size: 12px; color: #171a20;">
                 ${eq.tag}
               </span>
               <span style="font-size: 13.5px; font-weight: 800; color: var(--text-primary);">${eq.name}</span>
@@ -2452,17 +2452,17 @@ export class AnalyticsView {
           <!-- Header Badges & Actions -->
           <div style="display: flex; align-items: center; gap: 8px;">
             <!-- Health Score Ring/Pill -->
-            <span class="status-pill tooltip-trigger-label" data-tooltip="Real-time ISO 10816 mechanical health index combining vibration severity, bearing temperature, and cumulative wear degradation." data-tooltip-title="${eq.tag} Health Index" data-tooltip-cat="APM" style="font-size: 9.5px; padding: 2px 7px; border-color: ${healthColor}; color: ${healthColor}; font-weight: 700;">
+            <span class="status-pill tooltip-trigger-label" data-tooltip="Real-time ISO 10816 mechanical health index combining vibration severity, bearing temperature, and cumulative wear degradation." data-tooltip-title="${eq.tag} Health Index" data-tooltip-cat="APM" style="font-size: 9.5px; padding: 2px 7px; border-color: #e5e5e5; background: #f7f7f7; color: ${healthColor}; font-weight: 600;">
               ${health.toFixed(1)}% HEALTH
             </span>
 
             <!-- ISA-88 State Pill -->
-            <span class="status-pill" style="font-size: 9.5px; padding: 2px 7px; ${isRunning ? 'border-color: var(--color-emerald); color: var(--color-emerald);' : (isTripped ? 'border-color: var(--color-rose); color: var(--color-rose);' : 'border-color: var(--text-tertiary); color: var(--text-tertiary);')}">
+            <span class="status-pill" style="font-size: 9.5px; padding: 2px 7px; background: #f7f7f7; border-color: #e5e5e5; color: ${isRunning ? '#127a48' : (isTripped ? '#c91d22' : '#5c5e62')};">
               ${isRunning ? '<span class="status-dot" style="background:#34d399;"></span> RUNNING' : (isTripped ? '<span class="status-dot" style="background:#fb7185;"></span> TRIPPED' : '<span class="status-dot" style="background:#94a3b8;"></span> STOPPED')}
             </span>
 
             <!-- Start / Stop Button -->
-            <button class="btn-control" data-twin-toggle-tag="${eq.tag}" data-current-state="${eq.edt?.status || 'RUNNING'}" style="font-size: 10px; height: 24px; padding: 2px 8px; ${isRunning ? 'background: var(--bg-rose-subtle); color: var(--text-rose); border: 1px solid var(--border-rose);' : 'background: var(--bg-emerald-subtle); color: var(--text-emerald); border: 1px solid var(--border-emerald);'}">
+            <button class="btn-control" data-twin-toggle-tag="${eq.tag}" data-current-state="${eq.edt?.status || 'RUNNING'}" style="font-size: 10.5px; height: 26px; min-height: 26px; padding: 0 10px; ${isRunning ? 'background: #ffffff; color: #c91d22; border: 1px solid #fecaca;' : 'background: #171a20; color: #ffffff; border: 1px solid #171a20;'}">
               ${isRunning ? 'Stop' : 'Start'}
             </button>
           </div>
@@ -2471,12 +2471,10 @@ export class AnalyticsView {
         <!-- DUAL-TWIN DECOUPLED BODY -->
         <div class="dual-twin-card-body" style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); font-size: 11px;">
           <!-- LEFT: EQUIPMENT DIGITAL TWIN (EDT) -->
-          <div style="background: var(--bg-surface-1); border: 1px solid var(--border-cyan); border-left: 3px solid var(--color-cyan); border-radius: var(--radius-sm); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;">
+          <div style="background: #fafafa; border: 1px solid #e5e5e5; border-radius: 4px; padding: 12px; display: flex; flex-direction: column; gap: 8px;">
             <!-- EDT Section Title -->
             <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-weight: 800; color: var(--text-cyan); font-size: 11px; display: flex; align-items: center; gap: 5px;">
-                <span>⚙️</span> Equipment Twin (EDT)
-              </span>
+              <span style="font-weight: 700; color: #171a20; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em;">Equipment Twin (EDT)</span>
               <span class="tooltip-pill-compact" style="font-size: 9px; padding: 1px 5px;" data-tooltip="Equipment Digital Twin (EDT) tracks physical machine health: motor electrical load, bearing temperature, vibration spectrum, component wear, and remaining useful life." data-tooltip-title="EDT Specification" data-tooltip-cat="IIC EDT">Mechanical Asset</span>
             </div>
 
@@ -2488,8 +2486,8 @@ export class AnalyticsView {
                   <span id="edt-power-${eq.tag}">${(eq.edt?.activePowerKw || 0).toFixed(2)}</span> kW <span style="font-size: 9.5px; color: var(--text-tertiary);">/ ${eq.edt?.ratedPowerKw || 0} kW</span>
                 </span>
               </div>
-              <div style="height: 4px; background: var(--bg-surface-3); border-radius: 2px; margin-top: 3px; overflow: hidden;">
-                <div id="edt-pbar-${eq.tag}" style="height: 100%; width: ${powerPct}%; background: var(--color-cyan); transition: width 0.2s ease;"></div>
+              <div style="height: 3px; background: #e5e5e5; border-radius: 2px; margin-top: 3px; overflow: hidden;">
+                <div id="edt-pbar-${eq.tag}" style="height: 100%; width: ${powerPct}%; background: #171a20; transition: width 0.2s ease;"></div>
               </div>
               <div style="display: flex; justify-content: space-between; font-size: 9.5px; color: var(--text-tertiary); margin-top: 2px;">
                 <span>Current: <strong id="edt-current-${eq.tag}" style="color:var(--text-primary); font-family:var(--font-mono);">${(eq.edt?.motorCurrentA || 0).toFixed(1)} A</strong></span>
@@ -2531,8 +2529,8 @@ export class AnalyticsView {
                   ${wearPct.toFixed(1)}%
                 </span>
               </div>
-              <div style="height: 4px; background: var(--bg-surface-3); border-radius: 2px; margin-top: 3px; overflow: hidden;">
-                <div id="edt-wbar-${eq.tag}" style="height: 100%; width: ${wearPct}%; background: ${wearPct > 35 ? 'var(--color-amber)' : 'var(--color-cyan)'}; transition: width 0.2s ease;"></div>
+              <div style="height: 3px; background: #e5e5e5; border-radius: 2px; margin-top: 3px; overflow: hidden;">
+                <div id="edt-wbar-${eq.tag}" style="height: 100%; width: ${wearPct}%; background: ${wearPct > 35 ? '#b45309' : '#171a20'}; transition: width 0.2s ease;"></div>
               </div>
               <div style="display: flex; justify-content: space-between; font-size: 9.5px; margin-top: 3px;">
                 <span class="tooltip-trigger-label" data-tooltip="Weibull reliability degradation forecast estimating operational hours remaining before component wear reaches condemning threshold (100%)." data-tooltip-title="Remaining Useful Life (RUL)" data-tooltip-cat="PREDICTIVE" style="color: var(--text-tertiary);">Remaining Useful Life:</span>
@@ -2543,18 +2541,16 @@ export class AnalyticsView {
             </div>
 
             <!-- Overhaul Button -->
-            <button class="btn-control" data-overhaul-tag="${eq.tag}" style="font-size: 10px; height: 24px; padding: 2px 8px; margin-top: 2px; background: var(--bg-cyan-subtle); color: var(--text-cyan); border: 1px solid var(--border-cyan);" data-tooltip="Reset component wear to 0%, restore full operational RUL (${(eq.edt?.ratedRulHours || 8000).toLocaleString()} hrs), and record maintenance turnaround event." data-tooltip-title="Overhaul ${eq.tag}" data-tooltip-cat="APM">
-              🛠️ Overhaul / Reset Wear
+            <button class="btn-control" data-overhaul-tag="${eq.tag}" style="font-size: 10.5px; height: 28px; padding: 2px 10px; margin-top: 2px; justify-content: center; background: #ffffff; color: #171a20; border: 1px solid #d0d1d2;" data-tooltip="Reset component wear to 0%, restore full operational RUL (${(eq.edt?.ratedRulHours || 8000).toLocaleString()} hrs), and record maintenance turnaround event." data-tooltip-title="Overhaul ${eq.tag}" data-tooltip-cat="APM">
+              Overhaul / Reset Wear
             </button>
           </div>
 
           <!-- RIGHT: PRODUCT-IN-PROCESS (PiP) TWIN -->
-          <div style="background: var(--bg-emerald-subtle); border: 1px solid var(--border-emerald); border-left: 3px solid var(--color-emerald); border-radius: var(--radius-sm); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;">
+          <div style="background: #fafafa; border: 1px solid #e5e5e5; border-radius: 4px; padding: 12px; display: flex; flex-direction: column; gap: 8px;">
             <!-- PiP Section Title -->
             <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-weight: 800; color: var(--color-emerald); font-size: 11px; display: flex; align-items: center; gap: 5px;">
-                <span>🧪</span> Product Twin (PiP)
-              </span>
+              <span style="font-weight: 700; color: #171a20; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em;">Product Twin (PiP)</span>
               <span class="tooltip-pill-compact" style="font-size: 9px; padding: 1px 5px;" data-tooltip="Product-in-Process (PiP) twin tracks chemical reactions, phase transitions, multi-stage kinetics, and product Critical Quality Attributes (CQAs)." data-tooltip-title="PiP Specification" data-tooltip-cat="IIC PiP">Kinetics & Quality</span>
             </div>
 
@@ -2583,8 +2579,8 @@ export class AnalyticsView {
                   ${(eq.pip?.conversionExtentPercent || 0).toFixed(1)}%
                 </span>
               </div>
-              <div style="height: 4px; background: var(--bg-surface-3); border-radius: 2px; margin-top: 3px; overflow: hidden;">
-                <div id="pip-cbar-${eq.tag}" style="height: 100%; width: ${Math.min(100, eq.pip?.conversionExtentPercent || 0)}%; background: var(--color-emerald); transition: width 0.2s ease;"></div>
+              <div style="height: 3px; background: #e5e5e5; border-radius: 2px; margin-top: 3px; overflow: hidden;">
+                <div id="pip-cbar-${eq.tag}" style="height: 100%; width: ${Math.min(100, eq.pip?.conversionExtentPercent || 0)}%; background: #171a20; transition: width 0.2s ease;"></div>
               </div>
               <!-- Compact Popover Trigger for Reaction & Transformation Details -->
               <div style="margin-top: 4px;">
@@ -2592,18 +2588,18 @@ export class AnalyticsView {
                       data-tooltip="${this.escapeAttr(eq.pip?.physicalTransformation || 'Transformation kinetics actively simulated.')}"
                       data-tooltip-title="${eq.tag} Transformation Chemistry"
                       data-tooltip-cat="KINETICS">
-                  🧪 View Reaction & Transformation Chemistry
+                  View Reaction &amp; Transformation Chemistry
                 </span>
               </div>
             </div>
 
             <!-- Critical Quality Attribute (CQA) -->
-            <div style="background: var(--bg-surface-0); padding: 6px 8px; border-radius: var(--radius-xs); border: 1px solid var(--border-emerald);"
+            <div style="background: #ffffff; padding: 7px 9px; border-radius: 4px; border: 1px solid #e5e5e5;"
                  data-tooltip="Ghana Water Company Limited (GWCL) Critical Quality Attribute (CQA) conformity verification. Target: ${this.escapeAttr(eq.pip?.cqaTarget || 'Pass')}. Evaluated against drinking water chemical coagulant specifications."
                  data-tooltip-title="GWCL CQA Verification"
                  data-tooltip-cat="QUALITY">
               <div style="display: flex; justify-content: space-between; align-items: center;">
-                <span style="font-size: 9.5px; font-weight: 700; color: var(--color-emerald);">GWCL Standard CQA Pedigree</span>
+                <span style="font-size: 9.5px; font-weight: 700; color: #171a20;">GWCL Standard CQA Pedigree</span>
                 <span class="status-pill" style="font-size: 8.5px; padding: 1px 4px; border-color: var(--color-emerald); color: var(--color-emerald);">
                   ${eq.pip?.cqaCompliance || 'COMPLIANT'}
                 </span>
@@ -2638,7 +2634,7 @@ export class AnalyticsView {
         </div>
 
         <!-- CARD FOOTER: DEXPI ISA-5.1 INSTRUMENTATION LOOPS -->
-        <div style="display: flex; justify-content: space-between; align-items: center; background: #050811; padding: 6px 10px; border-radius: var(--radius-xs); font-size: 10.5px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; background: #f7f7f7; border-top: 1px solid #e5e5e5; margin: 4px -18px -16px -18px; padding: 8px 18px; border-radius: 0 0 6px 6px; font-size: 10.5px;">
           <div style="display: flex; align-items: center; gap: 6px;">
             <span style="color: var(--text-tertiary); font-size: 9.5px; font-weight: 600;">Linked ISA-5.1 Loops:</span>
             <div style="display: flex; gap: 4px; flex-wrap: wrap;">
@@ -3447,7 +3443,7 @@ export class AnalyticsView {
         e.stopPropagation();
         const tag = chip.getAttribute("data-inspect-instrument-tag");
         if (window.app?.faceplateModal) {
-          window.app.faceplateModal.openFaceplate(tag);
+          window.app.faceplateModal.open(tag);
         }
       });
     });
