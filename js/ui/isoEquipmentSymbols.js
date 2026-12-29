@@ -193,7 +193,7 @@ export class IsoEquipmentSymbols {
           <rect x="20" y="5" width="155" height="46" rx="4" class="equipment-body" fill="url(#kiln-thermal-glow)" />
 
           <!-- Shell Axial Rolling Seam Indicator -->
-          <line x1="22" y1="28" x2="173" y2="28" stroke="rgba(255,255,255,0.12)" stroke-dasharray="12,18" class="${isRunning ? 'anim-kiln-rotation' : ''}" />
+          <line x1="22" y1="28" x2="173" y2="28" stroke="rgba(15, 23, 42, 0.22)" stroke-dasharray="12,18" class="${isRunning ? 'anim-kiln-rotation' : ''}" />
 
           <!-- Riding Ring 1 (Tire) -->
           <rect x="50" y="1" width="10" height="54" rx="2" fill="var(--bg-surface-3)" stroke="var(--border-strong)" stroke-width="1.8" />
@@ -216,8 +216,8 @@ export class IsoEquipmentSymbols {
         <rect x="176" y="58" width="16" height="8" class="equipment-flange" />
 
         <!-- Dynamic Temperature Badge -->
-        <rect x="74" y="20" width="46" height="16" rx="3" fill="rgba(15, 23, 42, 0.85)" stroke="var(--color-amber)" stroke-width="1" />
-        <text x="97" y="31" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--color-amber)" text-anchor="middle">${tempC}°C</text>
+        <rect x="74" y="20" width="46" height="16" rx="3" fill="var(--bg-surface-0)" stroke="var(--color-amber)" stroke-width="1.2" />
+        <text x="97" y="31" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--text-amber)" text-anchor="middle">${tempC}°C</text>
 
         <!-- Nameplate & Tag Labels -->
         <text x="97" y="46" class="equipment-tag-label">${tag}</text>
@@ -307,7 +307,7 @@ export class IsoEquipmentSymbols {
         <rect x="6" y="22" width="64" height="42" class="equipment-body" />
 
         <!-- Cylindrical Filter Bags (PTFE Membrane) -->
-        <g stroke="var(--border-medium)" stroke-width="1.2" fill="rgba(255,255,255,0.06)">
+        <g stroke="var(--border-medium)" stroke-width="1.2" fill="rgba(15, 23, 42, 0.05)">
           <rect x="14" y="22" width="8" height="34" rx="1" />
           <rect x="26" y="22" width="8" height="34" rx="1" />
           <rect x="38" y="22" width="8" height="34" rx="1" />
@@ -326,8 +326,8 @@ export class IsoEquipmentSymbols {
         <rect x="52" y="0" width="14" height="8" class="equipment-flange" />
 
         <!-- Differential Pressure Indicator -->
-        <rect x="22" y="32" width="32" height="14" rx="2" fill="rgba(11, 17, 30, 0.85)" stroke="var(--color-cyan)" stroke-width="0.8" />
-        <text x="38" y="42" font-family="var(--font-mono)" font-size="8" font-weight="700" fill="var(--color-cyan)" text-anchor="middle">${deltaP}Pa</text>
+        <rect x="22" y="32" width="32" height="14" rx="2" fill="var(--bg-surface-0)" stroke="var(--color-cyan)" stroke-width="1" />
+        <text x="38" y="42" font-family="var(--font-mono)" font-size="8" font-weight="700" fill="var(--text-cyan)" text-anchor="middle">${deltaP}Pa</text>
 
         <!-- Nameplate & Tag Labels -->
         <text x="38" y="74" class="equipment-tag-label" font-size="10.5">${tag}</text>
@@ -374,10 +374,10 @@ export class IsoEquipmentSymbols {
         <g stroke="var(--border-strong)" stroke-width="1">
           <line x1="8" y1="42" x2="48" y2="42" stroke-width="2" />
           <!-- Cross-Hatch Lines -->
-          <line x1="12" y1="44" x2="44" y2="76" stroke="rgba(255,255,255,0.18)" />
-          <line x1="44" y1="44" x2="12" y2="76" stroke="rgba(255,255,255,0.18)" />
-          <line x1="12" y1="56" x2="44" y2="88" stroke="rgba(255,255,255,0.18)" />
-          <line x1="44" y1="56" x2="12" y2="88" stroke="rgba(255,255,255,0.18)" />
+          <line x1="12" y1="44" x2="44" y2="76" stroke="rgba(15, 23, 42, 0.22)" />
+          <line x1="44" y1="44" x2="12" y2="76" stroke="rgba(15, 23, 42, 0.22)" />
+          <line x1="12" y1="56" x2="44" y2="88" stroke="rgba(15, 23, 42, 0.22)" />
+          <line x1="44" y1="56" x2="12" y2="88" stroke="rgba(15, 23, 42, 0.22)" />
           <line x1="8" y1="88" x2="48" y2="88" stroke-width="2" />
         </g>
 
@@ -627,8 +627,8 @@ export class IsoEquipmentSymbols {
         <rect x="29" y="86" width="8" height="6" class="equipment-flange" />
 
         <!-- Temperature Badge Callout -->
-        <rect x="18" y="28" width="30" height="12" rx="2" fill="rgba(11, 17, 30, 0.9)" stroke="var(--color-amber)" stroke-width="0.8" />
-        <text x="33" y="37" font-family="var(--font-mono)" font-size="8" font-weight="700" fill="var(--color-amber)" text-anchor="middle">${tempC}°C</text>
+        <rect x="18" y="28" width="30" height="12" rx="2" fill="var(--bg-surface-0)" stroke="var(--color-amber)" stroke-width="1" />
+        <text x="33" y="37" font-family="var(--font-mono)" font-size="8" font-weight="700" fill="var(--text-amber)" text-anchor="middle">${tempC}°C</text>
 
         <!-- Nameplate & Tag Labels -->
         <text x="33" y="58" class="equipment-tag-label">${tag}</text>

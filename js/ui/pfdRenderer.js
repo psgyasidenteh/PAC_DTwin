@@ -6,6 +6,7 @@
  */
 
 import { IsoEquipmentSymbols } from './isoEquipmentSymbols.js';
+import { PipSymbols } from './pipSymbols.js?v=2.8.0';
 
 export class PfdRenderer {
   constructor(containerId, engine, onSelectStream, onSelectEquipment) {
@@ -119,7 +120,7 @@ export class PfdRenderer {
 
     this.container.innerHTML = `
       <div class="flowsheet-svg-container" id="pfd-canvas-wrap">
-        <svg id="pfd-svg" class="flowsheet-svg" viewBox="0 0 1650 920" preserveAspectRatio="xMidYMid meet">
+        <svg id="pfd-svg" class="flowsheet-svg" viewBox="0 0 1860 986" preserveAspectRatio="xMidYMid meet">
           <defs>
             <pattern id="grid-pattern" width="40" height="40" patternUnits="userSpaceOnUse">
               <path d="M 40 0 L 0 0 0 40" fill="none" class="svg-grid-pattern" />
@@ -149,18 +150,21 @@ export class PfdRenderer {
               <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--color-cyan)" />
             </marker>
 
-            <!-- Valve Symbols (ISO 10628) -->
-            <g id="pfd-control-valve">
-              <polygon points="0,0 16,-8 16,8" fill="var(--bg-surface-2)" stroke="var(--border-strong)" stroke-width="1.5" />
-              <polygon points="32,0 16,-8 16,8" fill="var(--bg-surface-2)" stroke="var(--border-strong)" stroke-width="1.5" />
-              <line x1="16" y1="0" x2="16" y2="-12" stroke="var(--border-strong)" stroke-width="1.5" />
-              <path d="M 8,-12 Q 16,-20 24,-12 Z" fill="var(--color-cyan)" stroke="var(--color-cyan)" stroke-width="1.5" />
-            </g>
+            ${PipSymbols.getDefs()}
           </defs>
 
           <rect width="100%" height="100%" fill="url(#grid-pattern)" />
 
           <g id="pfd-transform-group">
+            ${PipSymbols.renderCadFrame({
+              dwgNo: 'PAC-PFD-000-001',
+              title: 'MASTER PROCESS FLOW DIAGRAM (AREAS 100–700)',
+              width: 1860,
+              height: 986,
+              showLegend: true
+            })}
+
+            <g id="pfd-sheet-content" transform="translate(96, 20)">
             <!-- SITE ZONING LAYER (Matching layout_16.07.26.pdf & 3D Plant Twin) -->
             <g id="pfd-zones-layer">
               <!-- North Row Zones -->
@@ -197,7 +201,7 @@ export class PfdRenderer {
               <text x="1110" y="430" fill="#047857" font-family="var(--font-hud)" font-size="12" font-weight="700" letter-spacing="0.04em">AREA 700: BASIFICATION, COOLING &amp; PAC STORAGE</text>
 
               <!-- ASME A13.1 Legend Strip -->
-              <text x="40" y="895" fill="#475569" font-family="var(--font-mono)" font-size="10" font-weight="600">
+              <text x="35" y="882" fill="#475569" font-family="var(--font-mono)" font-size="10" font-weight="600">
                 ASME A13.1 COLOR STANDARD:  ■ YELLOW = 32% HCl / LPG Fuel   |   ■ GREEN = Process Water   |   ■ BLUE = ETP Effluent   |   ■ AMBER = Ore / Slurry   |   ■ TEAL = PAC Product   |   ■ SLATE = Flue Gas
               </text>
             </g>
@@ -218,7 +222,9 @@ export class PfdRenderer {
 
               <!-- S201: LPG Fuel Gas Supply (ASME Yellow) -> Kiln Burner -->
               <path d="M 645 275 L ${nRK.burnerIn.x} 275 L ${nRK.burnerIn.x} ${nRK.burnerIn.y}" class="pipeline interactive-stream" style="stroke: #eab308;" ${this.getStreamTooltipAttrs("201")} stroke-width="3.5" marker-end="url(#arrow-yellow)" />
-              <use href="#pfd-control-valve" x="605" y="275" transform="translate(0,-8) scale(0.8)" />
+              ${PipSymbols.use('pip-flame-arrestor', 628, 275, { scale: 0.36, label: 'FA-201', labelDy: -14 })}
+              ${PipSymbols.use('pip-shutdown-valve', nRK.burnerIn.x, 256, { scale: 0.36, rotate: -90, cls: 'pip-safety', label: 'SDV-201', labelDx: -30, labelDy: 3 })}
+              ${PipSymbols.use('pip-control-valve', nRK.burnerIn.x, 226, { scale: 0.36, rotate: -90, cls: 'pip-control', label: 'FV-201', labelDx: -28, labelDy: 3 })}
 
               <!-- S202: Combustion Air -> Kiln Burner -->
               <path d="M 645 206 L ${nRK.burnerIn.x} ${nRK.burnerIn.y}" class="pipeline pipe-process-water interactive-stream" style="stroke: #38bdf8;" ${this.getStreamTooltipAttrs("202")} stroke-width="3" marker-end="url(#arrow-cyan)" />
@@ -264,6 +270,7 @@ export class PfdRenderer {
 
               <!-- S502: Process Water (ASME Green) -> TK-501 -->
               <path d="M ${nTK5.inlet.x} 465 L ${nTK5.inlet.x} ${nTK5.inlet.y}" class="pipeline interactive-stream" style="stroke: #16a34a;" ${this.getStreamTooltipAttrs("502")} stroke-width="3" marker-end="url(#arrow-water)" />
+              ${PipSymbols.use('pip-control-valve', nTK5.inlet.x, 530, { scale: 0.42, rotate: 90, cls: 'pip-control', label: '500-CV-501', labelDx: 40, labelDy: 3 })}
 
               <!-- S503: TK-501 -> Centrifugal Slurry Pump P-501 -->
               <path d="M ${nTK5.outlet.x} ${nTK5.outlet.y} L ${nP5.suction.x} ${nP5.suction.y}" class="pipeline pipe-slurry interactive-stream" ${this.getStreamTooltipAttrs("503")} stroke-width="4" marker-end="url(#arrow-bauxite)" />
@@ -272,6 +279,7 @@ export class PfdRenderer {
               <!-- S504: P-501 -> Hydrocyclone HC-501 -->
               <path d="M ${nP5.discharge.x} ${nP5.discharge.y} L ${nP5.discharge.x} ${nHC.feedIn.y} L ${nHC.feedIn.x} ${nHC.feedIn.y}" class="pipeline pipe-slurry interactive-stream" ${this.getStreamTooltipAttrs("504")} stroke-width="4" marker-end="url(#arrow-bauxite)" />
               <path d="M ${nP5.discharge.x} ${nP5.discharge.y} L ${nP5.discharge.x} ${nHC.feedIn.y} L ${nHC.feedIn.x} ${nHC.feedIn.y}" class="pipeline-flow pipe-slurry" stroke-width="4" />
+              ${PipSymbols.use('pip-check-valve', nP5.discharge.x, 552, { scale: 0.40, rotate: -90, label: 'NRV-501', labelDx: -30, labelDy: 3 })}
 
               <!-- S507: HC-501 Underflow -> Wet Grinding Mill ML-501 -->
               <path d="M ${nHC.underflowOut.x} ${nHC.underflowOut.y} L ${nHC.underflowOut.x} 675 L 220 675 L 220 ${nML.solidsIn.y} L ${nML.solidsIn.x} ${nML.solidsIn.y}" class="pipeline pipe-slurry interactive-stream" ${this.getStreamTooltipAttrs("507")} stroke-width="3" stroke-dasharray="4,2" marker-end="url(#arrow-bauxite)" />
@@ -287,6 +295,14 @@ export class PfdRenderer {
               <!-- S601: 32% HCl (ASME Yellow) from Bunded TK-601 -> R-601 -->
               <path d="M ${nTK6.outlet.x} ${nTK6.outlet.y} L 1055 ${nTK6.outlet.y} L 1055 480 L ${nR61.acidIn.x} 480 L ${nR61.acidIn.x} ${nR61.acidIn.y}" class="pipeline interactive-stream" style="stroke: #eab308;" ${this.getStreamTooltipAttrs("601")} stroke-width="4" marker-end="url(#arrow-yellow)" />
               <path d="M ${nTK6.outlet.x} ${nTK6.outlet.y} L 1055 ${nTK6.outlet.y} L 1055 480 L ${nR61.acidIn.x} 480 L ${nR61.acidIn.x} ${nR61.acidIn.y}" class="pipeline-flow" style="stroke: #fef08a;" stroke-width="4" />
+              ${PipSymbols.use('pip-shutdown-valve', 890, 480, { scale: 0.44, cls: 'pip-safety', label: 'SDV-601', labelDy: -22 })}
+              ${PipSymbols.use('pip-control-valve', 830, 480, { scale: 0.44, cls: 'pip-control', label: 'FCV-601', labelDy: -22 })}
+
+              <!-- R-601 / R-602 Overhead Pressure Safety Valves -->
+              <path d="M 562 554 L 562 538" class="pipeline" stroke="#dc2626" stroke-width="2" />
+              ${PipSymbols.use('pip-pressure-safety-valve', 562, 526, { scale: 0.36, cls: 'pip-safety', label: 'PSV-601', labelDx: 12, labelDy: -18 })}
+              <path d="M 692 554 L 692 538" class="pipeline" stroke="#dc2626" stroke-width="2" />
+              ${PipSymbols.use('pip-pressure-safety-valve', 692, 526, { scale: 0.36, cls: 'pip-safety', label: 'PSV-602', labelDx: 12, labelDy: -18 })}
 
               <!-- S602: R-601 -> R-602 -->
               <path d="M ${nR61.dischargeOut.x} ${nR61.dischargeOut.y} L ${nR61.dischargeOut.x} 660 L 615 660 L 615 ${nR62.slurryIn.y} L ${nR62.slurryIn.x} ${nR62.slurryIn.y}" class="pipeline pipe-slurry interactive-stream" ${this.getStreamTooltipAttrs("602")} stroke-width="4" marker-end="url(#arrow-bauxite)" />
@@ -319,8 +335,9 @@ export class PfdRenderer {
               <path d="M ${nE7.processOut.x} ${nE7.processOut.y} L 1465 ${nE7.processOut.y} L 1465 ${nTK7.inlet.y} L ${nTK7.inlet.x} ${nTK7.inlet.y}" class="pipeline-flow pipe-pac-product" stroke-width="4" />
 
               <!-- S710: Finished PAC Product -> Commercial Dispatch -->
-              <path d="M ${nTK7.outlet.x} ${nTK7.outlet.y} L 1630 ${nTK7.outlet.y}" class="pipeline pipe-pac-product interactive-stream" ${this.getStreamTooltipAttrs("710")} stroke-width="4.5" marker-end="url(#arrow-pac)" />
-              <path d="M ${nTK7.outlet.x} ${nTK7.outlet.y} L 1630 ${nTK7.outlet.y}" class="pipeline-flow pipe-pac-product" stroke-width="4.5" />
+              <path d="M ${nTK7.outlet.x} ${nTK7.outlet.y} L 1616 ${nTK7.outlet.y}" class="pipeline pipe-pac-product interactive-stream" ${this.getStreamTooltipAttrs("710")} stroke-width="4.5" marker-end="url(#arrow-pac)" />
+              <path d="M ${nTK7.outlet.x} ${nTK7.outlet.y} L 1616 ${nTK7.outlet.y}" class="pipeline-flow pipe-pac-product" stroke-width="4.5" />
+              ${PipSymbols.use('pip-control-valve', 1584, nTK7.outlet.y, { scale: 0.40, cls: 'pip-control', label: 'LCV-701', labelDy: -20 })}
             </g>
 
             <!-- EQUIPMENT LAYER -->
@@ -381,7 +398,17 @@ export class PfdRenderer {
               ${this.renderStreamBadge("705", 1210, 685)}
               ${this.renderStreamBadge("708", 1335, 685)}
               ${this.renderStreamBadge("709", 1465, 585)}
-              ${this.renderStreamBadge("710", 1595, 585)}
+              ${this.renderStreamBadge("710", 1584, 628)}
+            </g>
+
+            <!-- BOUNDARY OFF-PAGE CONNECTORS (PIP PIC001) -->
+            <g id="pfd-opc-layer">
+              ${PipSymbols.renderOffPageConnector(-73, 130, { direction: 'right', line1: 'FROM ROM', line2: 'BAUXITE (S101)' })}
+              ${PipSymbols.renderOffPageConnector(1140, 18, { direction: 'right', line1: 'TO ATMOSPHERE', line2: 'STACK (S310)' })}
+              ${PipSymbols.renderOffPageConnector(1145, 245, { direction: 'right', line1: 'TO ETP', line2: 'EFFLUENT (S3014)' })}
+              ${PipSymbols.renderOffPageConnector(1510, 270, { direction: 'right', line1: 'MAGNETITE', line2: 'BYPRODUCT (S404)' })}
+              ${PipSymbols.renderOffPageConnector(1616, nTK7.outlet.y, { direction: 'right', line1: 'TO DISPATCH', line2: 'GANTRY (S710)' })}
+            </g>
             </g>
           </g>
         </svg>

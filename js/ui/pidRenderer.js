@@ -3,8 +3,10 @@
  * Vector SVG Canvas with Tabbed Area Navigation (Areas 100 - 700),
  * Continuous Leak-Free Pipelines, Multi-layer Filter Toggles,
  * Clickable ISA-5.1 Bubbles, Interactive Streams & Real-time DCS Telemetry.
- * Conforming to ISO 10628, DIN 28004, ISA-5.1 and Plant AutoCAD Blueprints.
+ * Conforming to PIP PIC001, ISO 10628-2, DIN 28004, ISA-5.1 and IEC 62424.
  */
+
+import { PipSymbols } from './pipSymbols.js?v=2.8.0';
 
 export class PidRenderer {
   constructor(containerId, engine, onSelectInstrument, onSelectEquipment, onSelectStream) {
@@ -169,24 +171,20 @@ export class PidRenderer {
                 <path d="M 40 0 L 0 0 0 40" fill="none" class="svg-grid-pattern" />
               </pattern>
 
-              <!-- Valve Symbols (ISO 10628) -->
-              <g id="control-valve-sym">
-                <polygon points="0,0 20,-10 20,10" fill="var(--bg-surface-2)" stroke="var(--border-strong)" stroke-width="1.5" />
-                <polygon points="40,0 20,-10 20,10" fill="var(--bg-surface-2)" stroke="var(--border-strong)" stroke-width="1.5" />
-                <line x1="20" y1="0" x2="20" y2="-16" stroke="var(--border-strong)" stroke-width="1.5" />
-                <path d="M 10,-16 Q 20,-26 30,-16 Z" fill="var(--color-cyan)" stroke="var(--color-cyan)" stroke-width="1.5" />
-              </g>
-
-              <g id="check-valve-sym">
-                <polygon points="0,0 16,-8 16,8" fill="var(--bg-surface-2)" stroke="var(--border-strong)" stroke-width="1.5" />
-                <polygon points="32,0 16,-8 16,8" fill="var(--bg-surface-2)" stroke="var(--border-strong)" stroke-width="1.5" />
-                <line x1="16" y1="-8" x2="16" y2="8" stroke="var(--border-strong)" stroke-width="1.5" />
-              </g>
+              <!-- PIP PIC001 / ISA-5.1 / ISO 10628-2 Symbol Library -->
+              ${PipSymbols.getDefs()}
             </defs>
 
             <rect width="100%" height="100%" fill="url(#pid-grid-pattern)" />
 
             <g id="pid-transform-group">
+              ${PipSymbols.renderCadFrame({
+                dwgNo: `PAC-PID-${this.currentArea}-001`,
+                title: areaTitles[this.currentArea],
+                width: 1600,
+                height: 900,
+                showLegend: true
+              })}
               ${this.renderAreaSvg(this.currentArea)}
             </g>
           </svg>
@@ -220,9 +218,10 @@ export class PidRenderer {
       <!-- PIPING & CONVEYOR LAYER -->
       <g class="layer-piping" style="display: ${this.layers.piping ? 'inline' : 'none'};">
         <!-- 6"-CS150-BAU-1001 (S101): Raw Bauxite Feed Line into FD-101 Hopper -->
-        <path d="M 60 260 L 260 260" class="pipeline pipe-bauxite-ore interactive-stream" ${this.getStreamTooltipAttrs("101")} stroke-width="5" />
-        <text x="70" y="245" fill="var(--text-tertiary)" font-size="10" font-family="var(--font-mono)">6"-CS150-BAU-1001 (From Boundary)</text>
-        ${this.renderStreamBadge("101", 160, 260)}
+        <path d="M 150 260 L 260 260" class="pipeline pipe-bauxite-ore interactive-stream" ${this.getStreamTooltipAttrs("101")} stroke-width="5" />
+        <text x="155" y="242" fill="var(--text-tertiary)" font-size="10" font-family="var(--font-mono)">6"-CS150-BAU-1001</text>
+        ${PipSymbols.renderOffPageConnector(32, 260, { direction: 'right', line1: 'ROM BAUXITE', line2: 'BATTERY LIMIT' })}
+        ${this.renderStreamBadge("101", 200, 260)}
 
         <!-- 6"-CS150-BAU-1002 (S102): Gravity Feed Line from FD-101 into CR-101 -->
         <path d="M 330 310 L 460 310" class="pipeline pipe-bauxite-ore interactive-stream" ${this.getStreamTooltipAttrs("102")} stroke-width="5" />
@@ -240,9 +239,11 @@ export class PidRenderer {
         ${this.renderStreamBadge("104A", 940, 375)}
 
         <!-- 6"-CS150-BAU-1005 (S104): Day Bin BN-101 Discharge to Area 200 Kiln -->
-        <path d="M 1120 620 L 1120 680 L 1480 680" class="pipeline pipe-bauxite-ore interactive-stream" ${this.getStreamTooltipAttrs("104")} stroke-width="5" />
-        <text x="1220" y="670" fill="var(--text-cyan)" font-size="11" font-weight="700" font-family="var(--font-mono)">6"-CS150-BAU-1005 &rarr; To Area 200 (S104)</text>
+        <path d="M 1120 620 L 1120 680 L 1450 680" class="pipeline pipe-bauxite-ore interactive-stream" ${this.getStreamTooltipAttrs("104")} stroke-width="5" />
+        ${PipSymbols.use('pip-gate-valve', 1120, 646, { scale: 0.46, rotate: 90, label: 'HV-101', labelDx: -38, labelDy: 4 })}
+        <text x="1220" y="665" fill="var(--text-cyan)" font-size="10.5" font-weight="700" font-family="var(--font-mono)">6"-CS150-BAU-1005 (S104)</text>
         ${this.renderStreamBadge("104", 1320, 680)}
+        ${PipSymbols.renderOffPageConnector(1450, 680, { direction: 'right', line1: 'TO AREA 200', line2: 'DWG PAC-PID-200', targetArea: 200 })}
       </g>
 
       <!-- EQUIPMENT LAYER (ISO 10628-2) -->
@@ -296,46 +297,27 @@ export class PidRenderer {
           <polygon points="0,190 160,190 100,280 60,280" class="equipment-body" />
           <line x1="15" y1="190" x2="15" y2="290" stroke="var(--border-strong)" stroke-width="3" />
           <line x1="145" y1="190" x2="145" y2="290" stroke="var(--border-strong)" stroke-width="3" />
+          ${PipSymbols.use('pip-vent', 80, 0, { scale: 0.42, label: 'VENT', labelDx: 0, labelDy: -18 })}
           <text x="80" y="90" class="equipment-tag-label" font-size="16">BN-101</text>
           <text x="80" y="115" class="equipment-name-label" font-size="11">Bauxite Day Bin</text>
           <text x="80" y="135" class="equipment-name-label" font-size="10">Cap: 45 Tonnes (24h Buffer)</text>
         </g>
       </g>
 
-      <!-- INSTRUMENTATION LAYER (ISA-5.1) -->
+      <!-- INSTRUMENTATION LAYER (ISA-5.1 / PIP PIC001) -->
       <g class="layer-instrumentation" style="display: ${this.layers.instrumentation ? 'inline' : 'none'};">
-        <!-- AIT-102 Moisture Analyzer -->
-        <g class="instrument-bubble" data-tag="AIT-102" transform="translate(180, 180)" style="cursor: pointer;">
-          <circle cx="0" cy="0" r="20" class="instrument-circle" />
-          <line x1="-20" y1="0" x2="20" y2="0" class="instrument-divider" />
-          <text x="0" y="-4" class="instrument-tag-text" font-size="9">AIT</text>
-          <text x="0" y="11" class="instrument-tag-text" font-size="9">102</text>
-          <line x1="0" y1="20" x2="0" y2="80" stroke="var(--color-cyan)" stroke-width="1.5" stroke-dasharray="3,3" />
-          <rect x="-28" y="24" width="56" height="16" rx="4" fill="var(--bg-surface-0)" stroke="var(--border-medium)" />
-          <text x="0" y="36" id="val-AIT-102" class="instrument-val-text" font-size="9">8.4 %</text>
-        </g>
+        ${PipSymbols.renderInstrument({ tag: 'AIT-102', x: 185, y: 180, type: 'field', pvText: '8.4 %', connectPath: 'M 185 200 L 185 260' })}
+        ${PipSymbols.renderInstrument({ tag: 'II-101', x: 540, y: 175, type: 'dcs', pvText: '5.8 A', connectPath: 'M 540 195 L 540 245' })}
+        ${PipSymbols.renderInstrument({ tag: 'VIT-101', x: 640, y: 270, type: 'field', pvText: '1.8 mm/s', connectPath: 'M 620 270 L 585 270' })}
+        ${PipSymbols.renderInstrument({ tag: 'ZSS-101', x: 860, y: 315, type: 'field', pvText: '1.0 state', connectPath: 'M 860 335 L 860 390' })}
+        ${PipSymbols.renderInstrument({ tag: 'WIC-101', x: 1260, y: 600, type: 'dcs', pvText: '755.99 kg/h', connectPath: 'M 1260 620 L 1260 680' })}
+        ${PipSymbols.renderInstrument({ tag: 'LIC-103', x: 1265, y: 420, type: 'dcs', pvText: '68.5 %', connectPath: 'M 1245 420 L 1200 420' })}
+      </g>
 
-        <!-- WIC-101 Feed Rate Controller -->
-        <g class="instrument-bubble" data-tag="WIC-101" transform="translate(1260, 600)" style="cursor: pointer;">
-          <circle cx="0" cy="0" r="22" class="instrument-circle" />
-          <line x1="-22" y1="0" x2="22" y2="0" class="instrument-divider" />
-          <text x="0" y="-5" class="instrument-tag-text" font-size="10">WIC</text>
-          <text x="0" y="12" class="instrument-tag-text" font-size="10">101</text>
-          <line x1="0" y1="22" x2="0" y2="80" stroke="var(--color-cyan)" stroke-width="1.5" stroke-dasharray="3,3" />
-          <rect x="-34" y="24" width="68" height="18" rx="4" fill="var(--bg-surface-0)" stroke="var(--border-medium)" />
-          <text x="0" y="37" id="val-WIC-101" class="instrument-val-text" font-size="10">755.99 kg/h</text>
-        </g>
-
-        <!-- LIC-103 Bin Level Controller -->
-        <g class="instrument-bubble" data-tag="LIC-103" transform="translate(1250, 420)" style="cursor: pointer;">
-          <circle cx="0" cy="0" r="20" class="instrument-circle" />
-          <line x1="-20" y1="0" x2="20" y2="0" class="instrument-divider" />
-          <text x="0" y="-4" class="instrument-tag-text" font-size="9">LIC</text>
-          <text x="0" y="11" class="instrument-tag-text" font-size="9">103</text>
-          <line x1="-20" y1="0" x2="-50" y2="0" stroke="var(--color-cyan)" stroke-width="1.5" stroke-dasharray="3,3" />
-          <rect x="-28" y="24" width="56" height="16" rx="4" fill="var(--bg-surface-0)" stroke="var(--border-medium)" />
-          <text x="0" y="36" id="val-LIC-103" class="instrument-val-text" font-size="9">68.5 %</text>
-        </g>
+      <!-- INTERLOCKS & SIS LAYER -->
+      <g class="layer-interlocks" style="display: ${this.layers.interlocks ? 'inline' : 'none'};">
+        <path d="M 520 175 L 330 175 L 330 220" fill="none" stroke="var(--color-rose)" stroke-width="1.8" stroke-dasharray="6,4" />
+        ${PipSymbols.renderInterlockDiamond(425, 175, 'I-04', 'II-101 > 180A TRIP CR-101 / FD-101', { captionDy: -20 })}
       </g>
     `;
   }
@@ -349,33 +331,38 @@ export class PidRenderer {
       <!-- PIPING LAYER -->
       <g class="layer-piping" style="display: ${this.layers.piping ? 'inline' : 'none'};">
         <!-- 6"-CS150-BAU-2001 (S104): From Area 100 into FD-201 -->
-        <path d="M 60 220 L 160 220" class="pipeline pipe-bauxite-ore interactive-stream" ${this.getStreamTooltipAttrs("104")} stroke-width="5" />
-        <text x="70" y="205" fill="var(--text-tertiary)" font-size="10" font-family="var(--font-mono)">6"-CS150-BAU-2001 (From A-100)</text>
-        ${this.renderStreamBadge("104", 110, 220)}
+        <path d="M 150 220 L 160 220" class="pipeline pipe-bauxite-ore interactive-stream" ${this.getStreamTooltipAttrs("104")} stroke-width="5" />
+        ${PipSymbols.renderOffPageConnector(150, 220, { direction: 'left', line1: 'FROM AREA 100', line2: 'DWG PAC-PID-100', targetArea: 100 })}
+        <text x="90" y="196" fill="var(--text-tertiary)" font-size="9.5" font-family="var(--font-mono)" text-anchor="middle">6"-CS150-BAU-2001</text>
 
         <!-- 6"-CS150-BAU-2002: FD-201 Gravity Feed Chute into Kiln Cold Hood -->
         <path d="M 240 250 L 320 250 L 320 310" class="pipeline pipe-bauxite-ore interactive-stream" ${this.getStreamTooltipAttrs("104")} stroke-width="5" />
         <text x="245" y="240" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">6"-CS150-BAU-2002</text>
 
         <!-- 8"-SS150-EXG-2008 & 2009 (S203): Hot Off-Gas to Area 300 -->
-        <path d="M 320 310 L 320 160 L 1480 160" class="pipeline pipe-flue-gas interactive-stream" ${this.getStreamTooltipAttrs("203")} stroke-width="4" />
-        <use href="#control-valve-sym" x="460" y="160" />
-        <text x="485" y="150" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">CV-202 Damper</text>
-        <text x="900" y="150" fill="var(--text-cyan)" font-size="11" font-weight="700" font-family="var(--font-mono)">8"-SS150-EXG-2009 &rarr; To Area 300 (S203)</text>
-        ${this.renderStreamBadge("203", 650, 160)}
+        <path d="M 320 310 L 320 160 L 1450 160" class="pipeline pipe-flue-gas interactive-stream" ${this.getStreamTooltipAttrs("203")} stroke-width="4" />
+        ${PipSymbols.use('pip-thermowell', 385, 160, { scale: 0.44, label: 'TW-202', labelDx: 0, labelDy: 24 })}
+        ${PipSymbols.use('pip-butterfly-valve', 485, 160, { scale: 0.50, label: 'CV-202', labelDx: 0, labelDy: -20 })}
+        ${PipSymbols.use('pip-orifice-plate', 585, 160, { scale: 0.46, label: 'FE-203', labelDx: 0, labelDy: -20 })}
+        <text x="930" y="146" fill="var(--text-cyan)" font-size="10.5" font-weight="700" font-family="var(--font-mono)">8"-SS150-EXG-2009 (S203)</text>
+        ${this.renderStreamBadge("203", 720, 160)}
+        ${PipSymbols.renderOffPageConnector(1450, 160, { direction: 'right', line1: 'TO AREA 300', line2: 'DWG PAC-PID-300', targetArea: 300 })}
 
-        <!-- 2"-CS150-FG-2010 (S201): Fuel Gas Line to Burner BR-201 -->
-        <path d="M 1480 430 L 1150 430" class="pipeline pipe-flue-gas interactive-stream" ${this.getStreamTooltipAttrs("201")} stroke-width="4" />
-        <use href="#control-valve-sym" x="1280" y="430" />
-        <text x="1305" y="420" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">CV-203 (FV-202)</text>
-        <text x="1320" y="450" fill="var(--text-tertiary)" font-size="10" font-family="var(--font-mono)">2"-CS150-FG-2010</text>
-        ${this.renderStreamBadge("201", 1400, 430)}
+        <!-- 2"-CS150-FG-2010 (S201): LPG Fuel Gas Line to Burner BR-201 -->
+        <path d="M 1450 430 L 1120 430" class="pipeline pipe-hcl-acid interactive-stream" ${this.getStreamTooltipAttrs("201")} stroke-width="4" />
+        ${PipSymbols.use('pip-gate-valve', 1420, 430, { scale: 0.44, label: 'HV-201', labelDx: 0, labelDy: 24 })}
+        ${PipSymbols.use('pip-orifice-plate', 1365, 430, { scale: 0.44, label: 'FE-202', labelDx: 0, labelDy: 24 })}
+        ${PipSymbols.use('pip-control-valve', 1300, 430, { scale: 0.50, cls: 'pip-control', label: 'FV-202', labelDx: 0, labelDy: -22 })}
+        ${PipSymbols.use('pip-shutdown-valve', 1230, 430, { scale: 0.50, cls: 'pip-safety', label: 'SDV-201', labelDx: 0, labelDy: 24 })}
+        ${PipSymbols.use('pip-flame-arrestor', 1168, 430, { scale: 0.46, label: 'FA-201', labelDx: 0, labelDy: -20 })}
+        <text x="1310" y="468" fill="var(--text-tertiary)" font-size="9.5" font-family="var(--font-mono)" text-anchor="middle">2"-CS150-LPG-2010</text>
+        ${PipSymbols.renderOffPageConnector(1450, 430, { direction: 'right', line1: 'LPG FUEL', line2: 'SUPPLY HEADER' })}
+        ${this.renderStreamBadge("201", 1500, 405)}
 
         <!-- 8"-SS150-EXG-2006 & 2007 (S202): Combustion Air Blower to Preheater E-201 & Burner -->
-        <path d="M 980 360 L 1040 360 L 1040 480 L 1260 480" class="pipeline pipe-process-water interactive-stream" ${this.getStreamTooltipAttrs("202")} stroke-width="3.5" />
-        <path d="M 1300 480 L 1380 480 L 1380 470 L 1150 470" class="pipeline pipe-process-water interactive-stream" ${this.getStreamTooltipAttrs("202")} stroke-width="3.5" />
-        <use href="#control-valve-sym" x="1200" y="470" />
-        <text x="1225" y="460" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">CV-204</text>
+        <path d="M 1000 360 L 1040 360 L 1040 500 L 1280 500" class="pipeline pipe-process-water interactive-stream" ${this.getStreamTooltipAttrs("202")} stroke-width="3.5" />
+        <path d="M 1320 500 L 1390 500 L 1390 470 L 1120 470" class="pipeline pipe-process-water interactive-stream" ${this.getStreamTooltipAttrs("202")} stroke-width="3.5" />
+        ${PipSymbols.use('pip-butterfly-valve', 1200, 500, { scale: 0.44, label: 'CV-204', labelDx: 0, labelDy: 22 })}
         ${this.renderStreamBadge("202", 1120, 360)}
 
         <!-- 6"-CS150-CBA-2003 (S205): Hot Calcined Bauxite (850°C) from Kiln to Cooler CL-201 -->
@@ -389,15 +376,17 @@ export class PidRenderer {
         ${this.renderStreamBadge("204", 660, 635)}
 
         <!-- 6"-CS150-CBA-2005 (S206): Conveyor Discharge to Area 400 -->
-        <path d="M 380 700 L 60 700" class="pipeline pipe-calcined-solids interactive-stream" ${this.getStreamTooltipAttrs("206")} stroke-width="5" />
-        <text x="100" y="690" fill="var(--text-cyan)" font-size="11" font-weight="700" font-family="var(--font-mono)">6"-CS150-CBA-2005 &rarr; To Area 400 (S206)</text>
-        ${this.renderStreamBadge("206", 240, 700)}
+        <path d="M 380 700 L 150 700" class="pipeline pipe-calcined-solids interactive-stream" ${this.getStreamTooltipAttrs("206")} stroke-width="5" />
+        <text x="200" y="684" fill="var(--text-cyan)" font-size="10" font-weight="700" font-family="var(--font-mono)">6"-CS150-CBA-2005 (S206)</text>
+        ${this.renderStreamBadge("206", 315, 700)}
+        ${PipSymbols.renderOffPageConnector(150, 700, { direction: 'left', line1: 'TO AREA 400', line2: 'DWG PAC-PID-400', targetArea: 400 })}
 
         <!-- Utility Cooling Water Lines to CL-201 -->
         <path d="M 860 760 L 860 670" class="pipeline pipe-cooling-water interactive-stream" ${this.getStreamTooltipAttrs("2011")} stroke-width="3" stroke-dasharray="4,2" />
-        <text x="870" y="740" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">2"-CS150-CWS-2011</text>
+        ${PipSymbols.use('pip-gate-valve', 860, 715, { scale: 0.36, rotate: 90 })}
+        <text x="875" y="740" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">2"-CS150-CWS-2011</text>
         <path d="M 810 670 L 810 760" class="pipeline pipe-cooling-water interactive-stream" ${this.getStreamTooltipAttrs("2012")} stroke-width="3" stroke-dasharray="4,2" />
-        <text x="730" y="740" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">2"-CS150-CWR-2012</text>
+        <text x="720" y="740" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">2"-CS150-CWR-2012</text>
       </g>
 
       <!-- EQUIPMENT LAYER (ISO 10628-2) -->
@@ -434,17 +423,16 @@ export class PidRenderer {
           <text x="25" y="38" class="equipment-tag-label" font-size="10">BR-201</text>
         </g>
 
-        <!-- Exhaust Blower M-203 -->
-        <g class="equipment-group" data-tag="M-203" transform="translate(980, 340)" style="cursor: pointer;">
-          <circle cx="20" cy="20" r="18" class="equipment-body" />
-          <text x="20" y="24" class="equipment-tag-label" font-size="8">M-203</text>
+        <!-- Combustion Air Fan M-203 (PIP PIC001 Fan) -->
+        <g class="equipment-group" data-tag="M-203" transform="translate(1000, 360)" style="cursor: pointer;">
+          ${PipSymbols.use('pip-fan', 0, 0, { scale: 0.65 })}
+          <text x="0" y="28" class="equipment-tag-label" font-size="9">M-203</text>
         </g>
 
-        <!-- Air Preheater E-201 -->
-        <g class="equipment-group" data-tag="E-201" transform="translate(1260, 460)" style="cursor: pointer;">
-          <circle cx="20" cy="20" r="20" class="equipment-body" />
-          <line x1="5" y1="20" x2="35" y2="20" stroke="var(--color-blue)" stroke-width="2" />
-          <text x="20" y="24" class="equipment-tag-label" font-size="9">E-201</text>
+        <!-- Air Preheater E-201 (PIP PIC001 Shell & Tube HX) -->
+        <g class="equipment-group" data-tag="E-201" transform="translate(1300, 500)" style="cursor: pointer;">
+          ${PipSymbols.use('pip-shell-and-tube-heat-exchanger', 0, 0, { scale: 0.72 })}
+          <text x="0" y="28" class="equipment-tag-label" font-size="9">E-201 Preheater</text>
         </g>
 
         <!-- Water-Cooled Rotary Cooler CL-201 -->
@@ -467,40 +455,18 @@ export class PidRenderer {
         </g>
       </g>
 
-      <!-- INSTRUMENTATION LAYER (ISA-5.1) -->
+      <!-- INSTRUMENTATION LAYER (ISA-5.1 / PIP PIC001) -->
       <g class="layer-instrumentation" style="display: ${this.layers.instrumentation ? 'inline' : 'none'};">
-        <!-- TIC-201 Optical Pyrometer -->
-        <g class="instrument-bubble" data-tag="TIC-201" transform="translate(1000, 360)" style="cursor: pointer;">
-          <circle cx="0" cy="0" r="22" class="instrument-circle" stroke="var(--color-rose)" />
-          <line x1="-22" y1="0" x2="22" y2="0" class="instrument-divider" stroke="var(--color-rose)" />
-          <text x="0" y="-5" class="instrument-tag-text" font-size="10" fill="var(--color-rose)">TIC</text>
-          <text x="0" y="12" class="instrument-tag-text" font-size="10" fill="var(--color-rose)">201</text>
-          <line x1="0" y1="22" x2="0" y2="90" stroke="var(--color-rose)" stroke-width="1.5" stroke-dasharray="3,3" />
-          <rect x="-34" y="24" width="68" height="18" rx="4" fill="var(--bg-surface-0)" stroke="var(--border-medium)" />
-          <text x="0" y="37" id="val-TIC-201" class="instrument-val-text" font-size="10">850.0 °C</text>
-        </g>
+        ${PipSymbols.renderInstrument({ tag: 'TIC-201', x: 1000, y: 295, type: 'sis', pvText: '850.0 °C', connectPath: 'M 1000 315 L 1000 440' })}
+        ${PipSymbols.renderInstrument({ tag: 'TIC-202', x: 385, y: 95, type: 'dcs', pvText: '350.0 °C', connectPath: 'M 385 115 L 385 148' })}
+        ${PipSymbols.renderInstrument({ tag: 'PIC-201', x: 585, y: 95, type: 'dcs', pvText: '-20.4 Pa', connectPath: 'M 585 115 L 585 160' })}
+        ${PipSymbols.renderInstrument({ tag: 'FIC-202', x: 1365, y: 345, type: 'dcs', pvText: '174.3 kg/h', connectPath: 'M 1365 365 L 1365 415 M 1345 345 L 1300 345 L 1300 416' })}
+      </g>
 
-        <!-- TIC-202 Exhaust Gas Temp -->
-        <g class="instrument-bubble" data-tag="TIC-202" transform="translate(380, 100)" style="cursor: pointer;">
-          <circle cx="0" cy="0" r="20" class="instrument-circle" />
-          <line x1="-20" y1="0" x2="20" y2="0" class="instrument-divider" />
-          <text x="0" y="-4" class="instrument-tag-text" font-size="9">TIC</text>
-          <text x="0" y="11" class="instrument-tag-text" font-size="9">202</text>
-          <line x1="0" y1="20" x2="0" y2="60" stroke="var(--color-cyan)" stroke-width="1.5" stroke-dasharray="3,3" />
-          <rect x="-28" y="24" width="56" height="16" rx="4" fill="var(--bg-surface-0)" stroke="var(--border-medium)" />
-          <text x="0" y="36" id="val-TIC-202" class="instrument-val-text" font-size="9">350.0 °C</text>
-        </g>
-
-        <!-- FIC-202 Fuel Gas Flow -->
-        <g class="instrument-bubble" data-tag="FIC-202" transform="translate(1360, 360)" style="cursor: pointer;">
-          <circle cx="0" cy="0" r="20" class="instrument-circle" />
-          <line x1="-20" y1="0" x2="20" y2="0" class="instrument-divider" />
-          <text x="0" y="-4" class="instrument-tag-text" font-size="9">FIC</text>
-          <text x="0" y="11" class="instrument-tag-text" font-size="9">202</text>
-          <line x1="0" y1="20" x2="0" y2="70" stroke="var(--color-cyan)" stroke-width="1.5" stroke-dasharray="3,3" />
-          <rect x="-34" y="22" width="68" height="16" rx="4" fill="var(--bg-surface-0)" stroke="var(--border-medium)" />
-          <text x="0" y="34" id="val-FIC-202" class="instrument-val-text" font-size="9">174.27 kg/h</text>
-        </g>
+      <!-- INTERLOCKS & SIS LAYER -->
+      <g class="layer-interlocks" style="display: ${this.layers.interlocks ? 'inline' : 'none'};">
+        <path d="M 1020 295 L 1230 295 L 1230 410" fill="none" stroke="var(--color-rose)" stroke-width="1.8" stroke-dasharray="6,4" />
+        ${PipSymbols.renderInterlockDiamond(1130, 295, 'I-02', 'BMS FLAME FAIL -> CLOSE SDV-201', { captionDy: -20 })}
       </g>
     `;
   }
@@ -514,19 +480,21 @@ export class PidRenderer {
       <!-- PIPING LAYER -->
       <g class="layer-piping" style="display: ${this.layers.piping ? 'inline' : 'none'};">
         <!-- 8"-SS150-EXG-3001 (S301): Exhaust Gas Inlet from Area 200 -->
-        <path d="M 40 240 L 160 240" class="pipeline pipe-flue-gas interactive-stream" ${this.getStreamTooltipAttrs("301")} stroke-width="4" />
-        <text x="50" y="225" fill="var(--text-tertiary)" font-size="10" font-family="var(--font-mono)">8"-SS150-EXG-3001 (From A-200)</text>
-        ${this.renderStreamBadge("301", 100, 240)}
+        <path d="M 150 240 L 160 240" class="pipeline pipe-flue-gas interactive-stream" ${this.getStreamTooltipAttrs("301")} stroke-width="4" />
+        ${PipSymbols.renderOffPageConnector(150, 240, { direction: 'left', line1: 'FROM AREA 200', line2: 'DWG PAC-PID-200', targetArea: 200 })}
+        <text x="90" y="216" fill="var(--text-tertiary)" font-size="9.5" font-family="var(--font-mono)" text-anchor="middle">8"-SS150-EXG-3001</text>
 
         <!-- 2"-CS150-PW-3012: Quench Water Line into Gas Cooler CL-301 -->
-        <path d="M 195 120 L 195 210" class="pipeline pipe-process-water interactive-stream" ${this.getStreamTooltipAttrs("3012")} stroke-width="3" />
-        <use href="#control-valve-sym" x="175" y="160" />
-        <text x="130" y="165" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">CV-302</text>
+        <path d="M 195 100 L 195 210" class="pipeline pipe-process-water interactive-stream" ${this.getStreamTooltipAttrs("3012")} stroke-width="3" />
+        ${PipSymbols.use('pip-gate-valve', 195, 118, { scale: 0.36, rotate: 90 })}
+        ${PipSymbols.use('pip-orifice-plate', 195, 145, { scale: 0.38, rotate: 90 })}
+        ${PipSymbols.use('pip-control-valve', 195, 178, { scale: 0.44, rotate: 90, cls: 'pip-control', label: 'CV-302', labelDx: -38, labelDy: 4 })}
 
         <!-- 8"-SS150-EXG-3002 (S302): Cooled Gas to Cyclone CY-301 -->
         <path d="M 230 240 L 380 240" class="pipeline pipe-flue-gas interactive-stream" ${this.getStreamTooltipAttrs("302")} stroke-width="4" />
-        <text x="250" y="225" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">8"-SS150-EXG-3002</text>
-        ${this.renderStreamBadge("302", 305, 240)}
+        ${PipSymbols.use('pip-thermowell', 270, 240, { scale: 0.44, label: 'TW-301', labelDx: 0, labelDy: 24 })}
+        <text x="275" y="220" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">8"-SS150-EXG-3002</text>
+        ${this.renderStreamBadge("302", 330, 240)}
 
         <!-- 8"-SS150-EXG-3003 (S303): Cyclone Vortex Gas to Baghouse BH-301 -->
         <path d="M 440 200 L 440 140 L 680 140 L 680 180" class="pipeline pipe-flue-gas interactive-stream" ${this.getStreamTooltipAttrs("303")} stroke-width="4" />
@@ -540,40 +508,47 @@ export class PidRenderer {
 
         <!-- 1"-CS150-IA-3015: Instrument Air to Baghouse BH-301 -->
         <path d="M 750 80 L 750 180" class="pipeline pipe-process-water interactive-stream" ${this.getStreamTooltipAttrs("3015")} stroke-width="2.5" stroke-dasharray="4,2" />
-        <text x="760" y="100" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">1"-CS150-IA-3015</text>
+        ${PipSymbols.use('pip-gate-valve', 750, 96, { scale: 0.34, rotate: 90 })}
+        <text x="762" y="96" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">1"-CS150-IA-3015</text>
 
         <!-- 8"-SS150-EXG-3005 (S305): Baghouse Clean Gas to ID Fan FN-301 -->
-        <path d="M 820 220 L 980 220 L 980 260" class="pipeline pipe-flue-gas interactive-stream" ${this.getStreamTooltipAttrs("305")} stroke-width="4" />
-        <text x="850" y="210" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">8"-SS150-EXG-3005</text>
-        ${this.renderStreamBadge("305", 900, 220)}
+        <path d="M 820 220 L 980 220 L 980 265" class="pipeline pipe-flue-gas interactive-stream" ${this.getStreamTooltipAttrs("305")} stroke-width="4" />
+        ${PipSymbols.use('pip-butterfly-valve', 940, 220, { scale: 0.44, label: 'DMP-301', labelDx: 0, labelDy: -18 })}
+        <text x="830" y="208" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">8"-SS150-EXG-3005</text>
+        ${this.renderStreamBadge("305", 875, 220)}
 
         <!-- 4"-CS150-DST-3009 (S306): Baghouse Dust from RL-301 to Recycle Line -->
-        <path d="M 750 370 L 750 480 L 40 480" class="pipeline pipe-calcined-solids interactive-stream" ${this.getStreamTooltipAttrs("306")} stroke-width="3" stroke-dasharray="4,2" />
-        <text x="180" y="470" fill="var(--text-cyan)" font-size="10" font-weight="700" font-family="var(--font-mono)">4"-CS150-DST-3009 &rarr; Dust Recycle to Area 200 (S306)</text>
+        <path d="M 750 370 L 750 480 L 150 480" class="pipeline pipe-calcined-solids interactive-stream" ${this.getStreamTooltipAttrs("306")} stroke-width="3" stroke-dasharray="4,2" />
+        <text x="200" y="468" fill="var(--text-cyan)" font-size="9.5" font-weight="700" font-family="var(--font-mono)">4"-CS150-DST-3009 (S306)</text>
         ${this.renderStreamBadge("306", 640, 480)}
+        ${PipSymbols.renderOffPageConnector(150, 480, { direction: 'left', line1: 'DUST RECYCLE', line2: 'TO AREA 200', targetArea: 200 })}
 
         <!-- 8"-SS150-EXG-3006 (S307): ID Fan Discharge Gas to Wet Scrubber SC-301 -->
-        <path d="M 1040 270 L 1140 270" class="pipeline pipe-flue-gas interactive-stream" ${this.getStreamTooltipAttrs("307")} stroke-width="4" />
-        <text x="1050" y="260" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">8"-SS150-EXG-3006</text>
-        ${this.renderStreamBadge("307", 1090, 270)}
+        <path d="M 1030 270 L 1140 270" class="pipeline pipe-flue-gas interactive-stream" ${this.getStreamTooltipAttrs("307")} stroke-width="4" />
+        ${PipSymbols.use('pip-butterfly-valve', 1070, 270, { scale: 0.42, label: 'DMP-302', labelDx: 0, labelDy: -18 })}
+        ${this.renderStreamBadge("307", 1110, 270)}
 
         <!-- 2"-CS150-PW-3013: Scrubber Fresh Water Supply -->
         <path d="M 1200 80 L 1200 180" class="pipeline pipe-process-water interactive-stream" ${this.getStreamTooltipAttrs("3013")} stroke-width="3" />
-        <text x="1210" y="100" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">2"-CS150-PW-3013</text>
+        ${PipSymbols.use('pip-gate-valve', 1200, 128, { scale: 0.40, rotate: 90, label: 'HV-301', labelDx: -36, labelDy: 4 })}
+        <text x="1212" y="100" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">2"-CS150-PW-3013</text>
 
         <!-- 2"-CS150-PW-3014: Scrubber Effluent Bleed Line -->
-        <path d="M 1200 370 L 1200 440 L 1380 440" class="pipeline pipe-process-water interactive-stream" ${this.getStreamTooltipAttrs("3014")} stroke-width="3" />
-        <text x="1215" y="430" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">2"-CS150-PW-3014 Effluent</text>
+        <path d="M 1200 370 L 1200 440 L 1440 440" class="pipeline pipe-process-water interactive-stream" ${this.getStreamTooltipAttrs("3014")} stroke-width="3" />
+        ${PipSymbols.use('pip-drain', 1235, 440, { scale: 0.40 })}
+        <text x="1265" y="428" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">2"-CS150-EFF-3014</text>
+        ${PipSymbols.renderOffPageConnector(1440, 440, { direction: 'right', line1: 'TO ETP COMPLEX', line2: 'EFFLUENT' })}
 
         <!-- 8"-SS150-EXG-3007 (S308): Demisted Gas to Stack ST-301 -->
         <path d="M 1260 220 L 1360 220 L 1360 140" class="pipeline pipe-flue-gas interactive-stream" ${this.getStreamTooltipAttrs("308")} stroke-width="4" />
-        <text x="1270" y="210" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">8"-SS150-EXG-3007</text>
-        ${this.renderStreamBadge("308", 1310, 220)}
+        ${PipSymbols.use('pip-spectacle-blind', 1295, 220, { scale: 0.44 })}
+        <text x="1262" y="198" fill="var(--text-tertiary)" font-size="8.5" font-family="var(--font-mono)">8"-SS150-EXG-3007</text>
+        ${this.renderStreamBadge("308", 1332, 220)}
 
         <!-- S310: Stack Clean Exhaust to Atmosphere -->
-        <path d="M 1375 60 L 1375 20" class="pipeline pipe-flue-gas interactive-stream" ${this.getStreamTooltipAttrs("310")} stroke-width="4" />
-        <text x="1390" y="40" fill="var(--text-cyan)" font-size="11" font-weight="700">S310 Clean Emission</text>
-        ${this.renderStreamBadge("310", 1430, 40)}
+        <path d="M 1375 60 L 1375 30" class="pipeline pipe-flue-gas interactive-stream" ${this.getStreamTooltipAttrs("310")} stroke-width="4" />
+        <text x="1392" y="46" fill="var(--text-cyan)" font-size="10.5" font-weight="700">S310 Clean Emission</text>
+        ${this.renderStreamBadge("310", 1430, 62)}
       </g>
 
       <!-- EQUIPMENT LAYER (ISO 10628-2) -->
@@ -614,13 +589,10 @@ export class PidRenderer {
           <text x="70" y="85" class="equipment-name-label" font-size="9">Baghouse & RL-301</text>
         </g>
 
-        <!-- Induced Draft (ID) Fan FN-301 -->
-        <g class="equipment-group" data-tag="FN-301" transform="translate(980, 240)" style="cursor: pointer;">
-          <circle cx="30" cy="30" r="28" class="equipment-body" />
-          <rect x="30" y="2" width="30" height="26" class="equipment-body" />
-          <circle cx="30" cy="30" r="16" fill="var(--bg-surface-3)" stroke="var(--border-strong)" stroke-width="1.5" />
-          <rect x="16" y="58" width="28" height="18" rx="2" class="equipment-motor" />
-          <text x="30" y="90" class="equipment-tag-label" font-size="10">FN-301 (ID Fan)</text>
+        <!-- Induced Draft (ID) Fan FN-301 (PIP PIC001 Fan) -->
+        <g class="equipment-group" data-tag="FN-301" transform="translate(1005, 270)" style="cursor: pointer;">
+          ${PipSymbols.use('pip-fan', 0, 0, { scale: 0.92 })}
+          <text x="0" y="34" class="equipment-tag-label" font-size="10">FN-301 (ID Fan)</text>
         </g>
 
         <!-- Packed Bed Wet Scrubber SC-301 -->
@@ -629,6 +601,7 @@ export class PidRenderer {
           <rect x="0" y="25" width="120" height="150" class="equipment-body" />
           <path d="M 0 175 C 0 190, 120 190, 120 175" class="equipment-dished-head" />
           <rect x="15" y="70" width="90" height="60" fill="var(--bg-surface-3)" stroke="var(--border-strong)" stroke-dasharray="3,3" />
+          ${PipSymbols.use('pip-level-gauge', -22, 130, { scale: 0.52 })}
           <text x="60" y="95" class="equipment-tag-label" font-size="13">SC-301</text>
           <text x="60" y="115" class="equipment-name-label" font-size="9">Packed Scrubber</text>
         </g>
@@ -642,35 +615,17 @@ export class PidRenderer {
         </g>
       </g>
 
-      <!-- INSTRUMENTATION LAYER -->
+      <!-- INSTRUMENTATION LAYER (ISA-5.1 / PIP PIC001) -->
       <g class="layer-instrumentation" style="display: ${this.layers.instrumentation ? 'inline' : 'none'};">
-        <!-- TT-301 Gas Temp -->
-        <g class="instrument-bubble" data-tag="TT-301" transform="translate(230, 150)" style="cursor: pointer;">
-          <circle cx="0" cy="0" r="18" class="instrument-circle" />
-          <line x1="-18" y1="0" x2="18" y2="0" class="instrument-divider" />
-          <text x="0" y="-3" class="instrument-tag-text" font-size="8">TT</text>
-          <text x="0" y="10" class="instrument-tag-text" font-size="8">301</text>
-        </g>
+        ${PipSymbols.renderInstrument({ tag: 'TT-301', x: 270, y: 150, type: 'field', connectPath: 'M 270 170 L 270 228' })}
+        ${PipSymbols.renderInstrument({ tag: 'PDIC-301', x: 750, y: 110, type: 'dcs', pvText: '1250 Pa', connectPath: 'M 730 110 L 680 110 L 680 180' })}
+        ${PipSymbols.renderInstrument({ tag: 'AIT-301', x: 1470, y: 120, type: 'sis', pvText: '8.2 mg/Nm³', connectPath: 'M 1450 120 L 1396 120' })}
+      </g>
 
-        <!-- PDIC-301 Baghouse Differential Pressure -->
-        <g class="instrument-bubble" data-tag="PDIC-301" transform="translate(750, 110)" style="cursor: pointer;">
-          <circle cx="0" cy="0" r="22" class="instrument-circle" />
-          <line x1="-22" y1="0" x2="22" y2="0" class="instrument-divider" />
-          <text x="0" y="-5" class="instrument-tag-text" font-size="9">PDIC</text>
-          <text x="0" y="12" class="instrument-tag-text" font-size="9">301</text>
-          <rect x="-30" y="24" width="60" height="16" rx="4" fill="var(--bg-surface-0)" stroke="var(--border-medium)" />
-          <text x="0" y="36" id="val-PDIC-301" class="instrument-val-text" font-size="10">1250 Pa</text>
-        </g>
-
-        <!-- AIT-301 Stack Particulate CEMS -->
-        <g class="instrument-bubble" data-tag="AIT-301" transform="translate(1440, 110)" style="cursor: pointer;">
-          <circle cx="0" cy="0" r="20" class="instrument-circle" />
-          <line x1="-20" y1="0" x2="20" y2="0" class="instrument-divider" />
-          <text x="0" y="-4" class="instrument-tag-text" font-size="9">AIT</text>
-          <text x="0" y="11" class="instrument-tag-text" font-size="9">301</text>
-          <rect x="-30" y="22" width="60" height="15" rx="4" fill="var(--bg-surface-0)" stroke="var(--border-medium)" />
-          <text x="0" y="33" id="val-AIT-301" class="instrument-val-text" font-size="9">8.2 mg/m3</text>
-        </g>
+      <!-- INTERLOCKS & SIS LAYER -->
+      <g class="layer-interlocks" style="display: ${this.layers.interlocks ? 'inline' : 'none'};">
+        <path d="M 1470 140 L 1470 330 L 1030 330" fill="none" stroke="var(--color-rose)" stroke-width="1.8" stroke-dasharray="6,4" />
+        ${PipSymbols.renderInterlockDiamond(1470, 290, 'I-03', 'PM > 50 mg/Nm³', { captionDy: 24 })}
       </g>
     `;
   }
@@ -684,9 +639,10 @@ export class PidRenderer {
       <!-- PIPING LAYER -->
       <g class="layer-piping" style="display: ${this.layers.piping ? 'inline' : 'none'};">
         <!-- 6"-CS150-CB-4001 (S401): Calcined Ore from Area 200/300 into MS-401 -->
-        <path d="M 60 200 L 380 200" class="pipeline pipe-calcined-solids interactive-stream" ${this.getStreamTooltipAttrs("401")} stroke-width="5" />
-        <text x="70" y="185" fill="var(--text-tertiary)" font-size="10" font-family="var(--font-mono)">6"-CS150-CB-4001 (From Area 200)</text>
-        ${this.renderStreamBadge("401", 200, 200)}
+        <path d="M 150 200 L 380 200" class="pipeline pipe-calcined-solids interactive-stream" ${this.getStreamTooltipAttrs("401")} stroke-width="5" />
+        ${PipSymbols.renderOffPageConnector(150, 200, { direction: 'left', line1: 'FROM AREA 200', line2: 'DWG PAC-PID-200', targetArea: 200 })}
+        <text x="165" y="185" fill="var(--text-tertiary)" font-size="10" font-family="var(--font-mono)">6"-CS150-CB-4001</text>
+        ${this.renderStreamBadge("401", 280, 200)}
 
         <!-- 6"-CS150 Flanged-CB-4002 (S402): Cleaned Non-Mag Bauxite to Conveyor CV-402 -->
         <path d="M 460 330 L 460 420" class="pipeline pipe-calcined-solids interactive-stream" ${this.getStreamTooltipAttrs("402")} stroke-width="5" />
@@ -704,9 +660,10 @@ export class PidRenderer {
         ${this.renderStreamBadge("404B", 980, 390)}
 
         <!-- 6"-CS150-CB-4006 (S403): Beneficiated Non-Mag Ore Conveyor CV-402 Discharge to Area 500 -->
-        <path d="M 520 450 L 520 580 L 1480 580" class="pipeline pipe-calcined-solids interactive-stream" ${this.getStreamTooltipAttrs("403")} stroke-width="5" />
-        <text x="640" y="570" fill="var(--text-cyan)" font-size="11" font-weight="700" font-family="var(--font-mono)">6"-CS150-CB-4006 &rarr; To Area 500 Wet Milling (S403)</text>
+        <path d="M 520 450 L 520 580 L 1450 580" class="pipeline pipe-calcined-solids interactive-stream" ${this.getStreamTooltipAttrs("403")} stroke-width="5" />
+        <text x="640" y="566" fill="var(--text-cyan)" font-size="10.5" font-weight="700" font-family="var(--font-mono)">6"-CS150-CB-4006 (S403)</text>
         ${this.renderStreamBadge("403", 820, 580)}
+        ${PipSymbols.renderOffPageConnector(1450, 580, { direction: 'right', line1: 'TO AREA 500', line2: 'DWG PAC-PID-500', targetArea: 500 })}
       </g>
 
       <!-- EQUIPMENT LAYER (ISO 10628-2) -->
@@ -743,38 +700,18 @@ export class PidRenderer {
           <rect x="0" y="25" width="140" height="110" class="equipment-body" />
           <polygon points="0,135 140,135 90,210 50,210" class="equipment-body" />
           <rect x="45" y="210" width="50" height="8" fill="var(--bg-surface-3)" stroke="var(--border-strong)" />
+          ${PipSymbols.use('pip-vent', 70, 0, { scale: 0.40, label: 'VENT', labelDx: 0, labelDy: -16 })}
+          ${PipSymbols.use('pip-hand-operated-valve', 70, 232, { scale: 0.44, rotate: 90, label: 'HV-401', labelDx: -38, labelDy: 4 })}
           <text x="70" y="70" class="equipment-tag-label" font-size="14">BN-401</text>
           <text x="70" y="90" class="equipment-name-label" font-size="9">Magnetite Byproduct Silo</text>
         </g>
       </g>
 
-      <!-- INSTRUMENTATION LAYER -->
+      <!-- INSTRUMENTATION LAYER (ISA-5.1 / PIP PIC001) -->
       <g class="layer-instrumentation" style="display: ${this.layers.instrumentation ? 'inline' : 'none'};">
-        <!-- ST-401 / SIC-401 Separator Drum Speed -->
-        <g class="instrument-bubble" data-tag="SIC-401" transform="translate(320, 120)" style="cursor: pointer;">
-          <circle cx="0" cy="0" r="18" class="instrument-circle" />
-          <line x1="-18" y1="0" x2="18" y2="0" class="instrument-divider" />
-          <text x="0" y="-3" class="instrument-tag-text" font-size="8">SIC</text>
-          <text x="0" y="10" class="instrument-tag-text" font-size="8">401</text>
-        </g>
-
-        <!-- LT-402 / LIA-401 Silo BN-401 Level -->
-        <g class="instrument-bubble" data-tag="LT-402" transform="translate(1220, 440)" style="cursor: pointer;">
-          <circle cx="0" cy="0" r="18" class="instrument-circle" />
-          <line x1="-18" y1="0" x2="18" y2="0" class="instrument-divider" />
-          <text x="0" y="-3" class="instrument-tag-text" font-size="8">LT</text>
-          <text x="0" y="10" class="instrument-tag-text" font-size="8">402</text>
-        </g>
-
-        <!-- WIC-401 Magnetite Yield Controller -->
-        <g class="instrument-bubble" data-tag="WIC-401" transform="translate(1180, 580)" style="cursor: pointer;">
-          <circle cx="0" cy="0" r="20" class="instrument-circle" />
-          <line x1="-20" y1="0" x2="20" y2="0" class="instrument-divider" />
-          <text x="0" y="-4" class="instrument-tag-text" font-size="9">WIC</text>
-          <text x="0" y="11" class="instrument-tag-text" font-size="9">401</text>
-          <rect x="-28" y="22" width="56" height="15" rx="4" fill="var(--bg-surface-0)" stroke="var(--border-medium)" />
-          <text x="0" y="33" id="val-WIC-401" class="instrument-val-text" font-size="9">32.1 kg/h</text>
-        </g>
+        ${PipSymbols.renderInstrument({ tag: 'SIC-401', x: 320, y: 120, type: 'dcs', connectPath: 'M 340 120 L 420 120 L 420 160' })}
+        ${PipSymbols.renderInstrument({ tag: 'LT-402', x: 1230, y: 440, type: 'field', connectPath: 'M 1210 440 L 1160 440' })}
+        ${PipSymbols.renderInstrument({ tag: 'WIC-401', x: 1230, y: 650, type: 'dcs', pvText: '32.1 kg/h', connectPath: 'M 1210 650 L 1110 650' })}
       </g>
     `;
   }
@@ -788,9 +725,9 @@ export class PidRenderer {
       <!-- PIPING LAYER -->
       <g class="layer-piping" style="display: ${this.layers.piping ? 'inline' : 'none'};">
         <!-- 4"-CS150-CBA-5001 (S501): Calcined Bauxite Inlet from Area 400 -->
-        <path d="M 60 220 L 130 220" class="pipeline pipe-calcined-solids interactive-stream" ${this.getStreamTooltipAttrs("501")} stroke-width="4.5" />
-        <text x="55" y="205" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">4"-CS150-CBA-5001</text>
-        ${this.renderStreamBadge("501", 95, 220)}
+        <path d="M 150 220 L 160 220" class="pipeline pipe-calcined-solids interactive-stream" ${this.getStreamTooltipAttrs("501")} stroke-width="4.5" />
+        ${PipSymbols.renderOffPageConnector(150, 220, { direction: 'left', line1: 'FROM AREA 400', line2: 'DWG PAC-PID-400', targetArea: 400 })}
+        <text x="90" y="196" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)" text-anchor="middle">4"-CS150-CBA-5001</text>
 
         <!-- 4"-CS150-CBA-5002 (S501B): Bin BN-501 to Weigh Feeder FD-501 -->
         <path d="M 210 320 L 290 320" class="pipeline pipe-calcined-solids interactive-stream" ${this.getStreamTooltipAttrs("501B")} stroke-width="4.5" />
@@ -803,32 +740,37 @@ export class PidRenderer {
         ${this.renderStreamBadge("501C", 415, 320)}
 
         <!-- 2"-CS150-PW-5004 (S502): Process Water Supply via 500-CV-501 into Top of TK-501 -->
-        <path d="M 645 140 L 645 285" class="pipeline pipe-process-water interactive-stream" ${this.getStreamTooltipAttrs("502")} stroke-width="3.5" />
-        <use href="#control-valve-sym" x="625" y="195" />
-        <text x="670" y="210" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">500-CV-501</text>
-        <text x="665" y="160" fill="var(--text-tertiary)" font-size="10" font-family="var(--font-mono)">2"-CS150-PW-5004</text>
-        ${this.renderStreamBadge("502", 645, 165)}
+        <path d="M 645 110 L 645 285" class="pipeline pipe-process-water interactive-stream" ${this.getStreamTooltipAttrs("502")} stroke-width="3.5" />
+        ${PipSymbols.use('pip-gate-valve', 645, 130, { scale: 0.36, rotate: 90 })}
+        ${PipSymbols.use('pip-orifice-plate', 645, 158, { scale: 0.38, rotate: 90 })}
+        ${PipSymbols.use('pip-control-valve', 645, 200, { scale: 0.48, rotate: 90, cls: 'pip-control', label: '500-CV-501', labelDx: 48, labelDy: 4 })}
+        ${PipSymbols.use('pip-gate-valve', 645, 240, { scale: 0.36, rotate: 90 })}
+        <text x="665" y="128" fill="var(--text-tertiary)" font-size="9.5" font-family="var(--font-mono)">2"-CS150-PW-5004</text>
+        ${this.renderStreamBadge("502", 595, 165)}
 
         <!-- 2"-SS150-SLR-5005 (S503): Slurry Mixing Tank TK-501 Bottom Suction Manifold to P-501 / P-502 -->
         <path d="M 600 470 L 600 570 L 850 570" class="pipeline pipe-slurry interactive-stream" ${this.getStreamTooltipAttrs("503")} stroke-width="4" />
-        <path d="M 790 570 L 790 650 L 850 650" class="pipeline pipe-slurry interactive-stream" ${this.getStreamTooltipAttrs("503")} stroke-width="3" stroke-dasharray="5,3" />
-        <text x="640" y="560" fill="var(--text-tertiary)" font-size="10" font-family="var(--font-mono)">2"-SS150-SLR-5005 (5D Sweeps)</text>
+        <path d="M 790 570 L 790 660 L 850 660" class="pipeline pipe-slurry interactive-stream" ${this.getStreamTooltipAttrs("503")} stroke-width="3" stroke-dasharray="5,3" />
+        <text x="635" y="558" fill="var(--text-tertiary)" font-size="10" font-family="var(--font-mono)">2"-SS150-SLR-5005 (5D Sweeps)</text>
         ${this.renderStreamBadge("503", 710, 570)}
 
         <!-- Seal Flush Water Tie-in (Tungsten Carbide Mechanical Seals) -->
-        <path d="M 875 515 L 875 550" class="pipeline pipe-process-water" stroke-width="2" stroke-dasharray="3,2" />
-        <text x="890" y="530" fill="var(--text-tertiary)" font-size="8" font-family="var(--font-mono)">Flush Water (WC Seal)</text>
+        <path d="M 875 510 L 875 548" class="pipeline pipe-process-water" stroke-width="2" stroke-dasharray="3,2" />
+        <text x="892" y="520" fill="var(--text-tertiary)" font-size="8" font-family="var(--font-mono)">Flush Water (WC Seal)</text>
 
         <!-- 2"-SS150-SLR-5006 (S504): P-501 / P-502 Discharge Manifold to Hydrocyclone HC-501 -->
-        <path d="M 902 570 L 1140 570 L 1140 270 L 1185 270" class="pipeline pipe-slurry interactive-stream" ${this.getStreamTooltipAttrs("504")} stroke-width="4" />
-        <path d="M 902 650 L 970 650 L 970 570" class="pipeline pipe-slurry interactive-stream" ${this.getStreamTooltipAttrs("504")} stroke-width="3" stroke-dasharray="5,3" />
-        <text x="980" y="560" fill="var(--text-tertiary)" font-size="10" font-family="var(--font-mono)">2"-SS150-SLR-5006 (&ge; 1.5 m/s)</text>
-        ${this.renderStreamBadge("504", 1045, 570)}
+        <path d="M 902 560 L 1140 560 L 1140 270 L 1185 270" class="pipeline pipe-slurry interactive-stream" ${this.getStreamTooltipAttrs("504")} stroke-width="4" />
+        <path d="M 902 650 L 990 650 L 990 560" class="pipeline pipe-slurry interactive-stream" ${this.getStreamTooltipAttrs("504")} stroke-width="3" stroke-dasharray="5,3" />
+        ${PipSymbols.use('pip-magnetic-flow-meter', 1085, 560, { scale: 0.48, label: 'FE-504', labelDx: 0, labelDy: -22 })}
+        <text x="995" y="546" fill="var(--text-tertiary)" font-size="9.5" font-family="var(--font-mono)">2"-SS150-SLR-5006</text>
+        ${this.renderStreamBadge("504", 1020, 560)}
 
         <!-- 2"-SS150-SLR-5009 (S506): Hydrocyclone HC-501 Top Overflow to Area 600 Leaching -->
-        <path d="M 1220 200 L 1220 125 L 1480 125" class="pipeline pipe-slurry interactive-stream" ${this.getStreamTooltipAttrs("506")} stroke-width="4.5" />
-        <text x="1235" y="115" fill="var(--text-cyan)" font-size="11" font-weight="700" font-family="var(--font-mono)">2"-SS150-SLR-5009 &rarr; To Area 600 (S506)</text>
-        ${this.renderStreamBadge("506", 1320, 125)}
+        <path d="M 1220 200 L 1220 125 L 1450 125" class="pipeline pipe-slurry interactive-stream" ${this.getStreamTooltipAttrs("506")} stroke-width="4.5" />
+        ${PipSymbols.use('pip-sight-glass', 1295, 125, { scale: 0.44, label: 'FG-506', labelDx: 0, labelDy: -20 })}
+        <text x="1235" y="102" fill="var(--text-cyan)" font-size="10.5" font-weight="700" font-family="var(--font-mono)">2"-SS150-SLR-5009 (S506)</text>
+        ${this.renderStreamBadge("506", 1365, 125)}
+        ${PipSymbols.renderOffPageConnector(1450, 125, { direction: 'right', line1: 'TO AREA 600', line2: 'DWG PAC-PID-600', targetArea: 600 })}
 
         <!-- 2"-SS150-SLR-5007 (S507): Hydrocyclone HC-501 Bottom Underflow to Wet Grinding Mill ML-501 -->
         <path d="M 1220 350 L 1220 420 L 1060 420" class="pipeline pipe-slurry interactive-stream" ${this.getStreamTooltipAttrs("507")} stroke-width="3.5" stroke-dasharray="5,3" />
@@ -868,6 +810,9 @@ export class PidRenderer {
           <line x1="80" y1="12" x2="80" y2="175" class="equipment-shaft" />
           <line x1="45" y1="110" x2="115" y2="110" class="equipment-impeller" stroke-width="3" />
           <line x1="45" y1="165" x2="115" y2="165" class="equipment-impeller" stroke-width="3" />
+          ${PipSymbols.use('pip-vent', 22, 0, { scale: 0.36 })}
+          ${PipSymbols.use('pip-level-gauge', -22, 120, { scale: 0.50 })}
+          ${PipSymbols.use('pip-drain', 22, 206, { scale: 0.36 })}
           <text x="80" y="90" class="equipment-tag-label" font-size="14">TK-501</text>
           <text x="80" y="108" class="equipment-name-label" font-size="9">Slurry Mixing Tank</text>
         </g>
@@ -882,20 +827,9 @@ export class PidRenderer {
           <text x="150" y="90" class="equipment-name-label" font-size="10">Wet Grinding Mill</text>
         </g>
 
-        <!-- Centrifugal Slurry Pump P-501 (Duty) & P-502 (Installed Standby) -->
-        <g class="equipment-group" data-tag="P-501" transform="translate(850, 540)" style="cursor: pointer;">
-          <path d="M 25 0 C 42 0, 52 14, 52 30 C 52 46, 38 56, 22 56 C 6 56, 0 42, 0 28 L 0 0 Z" class="equipment-body" />
-          <circle cx="22" cy="28" r="9" fill="var(--bg-surface-3)" stroke="var(--border-strong)" />
-          <rect x="-18" y="14" width="18" height="26" rx="2" class="equipment-motor" />
-          <text x="25" y="72" class="equipment-tag-label" font-size="10">P-501 (Duty)</text>
-        </g>
-
-        <g class="equipment-group status-standby" data-tag="P-501" transform="translate(850, 622)" style="cursor: pointer; opacity: 0.85;">
-          <path d="M 25 0 C 42 0, 52 14, 52 30 C 52 46, 38 56, 22 56 C 6 56, 0 42, 0 28 L 0 0 Z" class="equipment-body" />
-          <circle cx="22" cy="28" r="9" fill="var(--bg-surface-3)" stroke="var(--border-strong)" />
-          <rect x="-18" y="14" width="18" height="26" rx="2" class="equipment-motor" />
-          <text x="25" y="72" class="equipment-tag-label" font-size="9">P-502 (Standby)</text>
-        </g>
+        <!-- Centrifugal Slurry Pump P-501 (Duty) & P-502 (Installed Standby) - PIP PIC001 Assemblies -->
+        ${PipSymbols.renderPumpAssembly({ tag: 'P-501', name: 'Duty Slurry Pump', x: 878, y: 568, scale: 0.72, showHookup: true, valveType: 'diaphragm', piTag: 'PI-501' })}
+        ${PipSymbols.renderPumpAssembly({ tag: 'P-502', name: 'Standby Pump', x: 878, y: 658, scale: 0.72, isStandby: true, showHookup: true, valveType: 'diaphragm', piTag: 'PI-502' })}
 
         <!-- Hydrocyclone Classifier HC-501 -->
         <g class="equipment-group" data-tag="HC-501" transform="translate(1170, 200)" style="cursor: pointer;">
@@ -907,38 +841,11 @@ export class PidRenderer {
         </g>
       </g>
 
-      <!-- INSTRUMENTATION LAYER -->
+      <!-- INSTRUMENTATION LAYER (ISA-5.1 / PIP PIC001) -->
       <g class="layer-instrumentation" style="display: ${this.layers.instrumentation ? 'inline' : 'none'};">
-        <!-- DIC-501 Slurry Density Controller (HC-501 Overflow) -->
-        <g class="instrument-bubble" data-tag="DIC-501" transform="translate(1320, 200)" style="cursor: pointer;">
-          <circle cx="0" cy="0" r="20" class="instrument-circle" />
-          <line x1="-20" y1="0" x2="20" y2="0" class="instrument-divider" />
-          <text x="0" y="-4" class="instrument-tag-text" font-size="9">DIC</text>
-          <text x="0" y="11" class="instrument-tag-text" font-size="9">501</text>
-          <rect x="-28" y="24" width="56" height="16" rx="4" fill="var(--bg-surface-0)" stroke="var(--border-medium)" />
-          <text x="0" y="36" id="val-DIC-501" class="instrument-val-text" font-size="9">1.45 SG</text>
-        </g>
-
-        <!-- LIC-501 Slurry Tank Level -->
-        <g class="instrument-bubble" data-tag="LIC-501" transform="translate(720, 230)" style="cursor: pointer;">
-          <circle cx="0" cy="0" r="20" class="instrument-circle" />
-          <line x1="-20" y1="0" x2="20" y2="0" class="instrument-divider" />
-          <text x="0" y="-4" class="instrument-tag-text" font-size="9">LIC</text>
-          <text x="0" y="11" class="instrument-tag-text" font-size="9">501</text>
-          <rect x="-28" y="24" width="56" height="16" rx="4" fill="var(--bg-surface-0)" stroke="var(--border-medium)" />
-          <text x="0" y="36" id="val-LIC-501" class="instrument-val-text" font-size="9">62.4 %</text>
-        </g>
-
-        <!-- SIC-501 Slurry Pump P-501 VFD Speed Controller -->
-        <g class="instrument-bubble" data-tag="SIC-501" transform="translate(770, 505)" style="cursor: pointer;">
-          <line x1="20" y1="0" x2="70" y2="45" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="3,2" />
-          <circle cx="0" cy="0" r="20" class="instrument-circle" />
-          <line x1="-20" y1="0" x2="20" y2="0" class="instrument-divider" />
-          <text x="0" y="-4" class="instrument-tag-text" font-size="9">SIC</text>
-          <text x="0" y="11" class="instrument-tag-text" font-size="9">501</text>
-          <rect x="-28" y="24" width="56" height="16" rx="4" fill="var(--bg-surface-0)" stroke="var(--border-medium)" />
-          <text x="0" y="36" id="val-SIC-501" class="instrument-val-text" font-size="9">1450 rpm</text>
-        </g>
+        ${PipSymbols.renderInstrument({ tag: 'DIC-501', x: 1320, y: 205, type: 'dcs', pvText: '1.45 g/cm³', connectPath: 'M 1300 205 L 1220 205' })}
+        ${PipSymbols.renderInstrument({ tag: 'LIC-501', x: 735, y: 220, type: 'dcs', pvText: '62.4 %', connectPath: 'M 715 220 L 668 220 L 668 200' })}
+        ${PipSymbols.renderInstrument({ tag: 'SIC-501', x: 770, y: 495, type: 'dcs', pvText: '1450 rpm', connectPath: 'M 790 495 L 855 545' })}
       </g>
     `;
   }
@@ -952,61 +859,71 @@ export class PidRenderer {
       <!-- PIPING LAYER -->
       <g class="layer-piping" style="display: ${this.layers.piping ? 'inline' : 'none'};">
         <!-- 1"-CS150-SL-6001 (S601A): Slurry Feed Line into R-601 Top -->
-        <path d="M 40 220 L 380 220 L 380 275" class="pipeline pipe-slurry interactive-stream" ${this.getStreamTooltipAttrs("601A")} stroke-width="4.5" />
-        <use href="#control-valve-sym" x="220" y="220" />
-        <text x="245" y="210" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">FV-601</text>
-        <text x="50" y="205" fill="var(--text-tertiary)" font-size="10" font-family="var(--font-mono)">1"-CS150-SL-6001 (From A-500)</text>
-        ${this.renderStreamBadge("601A", 140, 220)}
+        <path d="M 150 220 L 380 220 L 380 275" class="pipeline pipe-slurry interactive-stream" ${this.getStreamTooltipAttrs("601A")} stroke-width="4.5" />
+        ${PipSymbols.renderOffPageConnector(150, 220, { direction: 'left', line1: 'FROM AREA 500', line2: 'DWG PAC-PID-500', targetArea: 500 })}
+        ${PipSymbols.use('pip-magnetic-flow-meter', 210, 220, { scale: 0.44, label: 'FE-601', labelDx: 0, labelDy: 24 })}
+        ${PipSymbols.use('pip-control-valve', 278, 220, { scale: 0.48, cls: 'pip-control', label: 'FV-601', labelDx: 0, labelDy: -22 })}
+        ${PipSymbols.use('pip-diaphragm-valve', 332, 220, { scale: 0.40 })}
+        <text x="200" y="198" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">1"-CS150-SL-6001</text>
+        ${this.renderStreamBadge("601A", 168, 250)}
 
         <!-- 1"-CPVC-FRP-HCl-6002 (S601): HCl Feed Line from TK-601 via P-601 into R-601 -->
-        <path d="M 170 540 L 240 540" class="pipeline pipe-hcl-acid interactive-stream" ${this.getStreamTooltipAttrs("601")} stroke-width="4" />
-        <path d="M 290 540 L 340 540 L 340 275" class="pipeline pipe-hcl-acid interactive-stream" ${this.getStreamTooltipAttrs("601")} stroke-width="4" />
-        <use href="#control-valve-sym" x="320" y="440" transform="rotate(-90 320 440)" />
-        <text x="350" y="445" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">FV-602</text>
-        <text x="200" y="565" fill="var(--text-tertiary)" font-size="10" font-family="var(--font-mono)">1"-CPVC-FRP-HCl-6002</text>
-        ${this.renderStreamBadge("601", 340, 360)}
+        <path d="M 170 540 L 235 540" class="pipeline pipe-hcl-acid interactive-stream" ${this.getStreamTooltipAttrs("601")} stroke-width="4" />
+        <path d="M 280 540 L 340 540 L 340 275" class="pipeline pipe-hcl-acid interactive-stream" ${this.getStreamTooltipAttrs("601")} stroke-width="4" />
+        ${PipSymbols.use('pip-magnetic-flow-meter', 340, 495, { scale: 0.42, rotate: 90, label: 'FE-602', labelDx: -38, labelDy: 4 })}
+        ${PipSymbols.use('pip-control-valve', 340, 438, { scale: 0.46, rotate: 90, cls: 'pip-control', label: 'FV-602', labelDx: -38, labelDy: 4 })}
+        ${PipSymbols.use('pip-shutdown-valve', 340, 382, { scale: 0.46, rotate: 90, cls: 'pip-safety', label: 'SDV-601', labelDx: -42, labelDy: 4 })}
+        ${PipSymbols.use('pip-sight-glass', 340, 326, { scale: 0.40, rotate: 90 })}
+        <text x="200" y="592" fill="var(--text-tertiary)" font-size="9.5" font-family="var(--font-mono)">1"-CPVC-FRP-HCl-6002</text>
+        ${this.renderStreamBadge("601", 205, 515)}
 
         <!-- 1"-CS-RL-SL-6003 (S602): Leaching Slurry Transfer from R-601 to R-602 -->
-        <path d="M 455 450 L 455 570 L 590 570" class="pipeline pipe-slurry interactive-stream" ${this.getStreamTooltipAttrs("602")} stroke-width="4" />
-        <path d="M 640 570 L 690 570 L 690 275" class="pipeline pipe-slurry interactive-stream" ${this.getStreamTooltipAttrs("602")} stroke-width="4" />
-        <text x="500" y="560" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">1"-CS-RL-SL-6003</text>
+        <path d="M 455 450 L 455 570 L 580 570" class="pipeline pipe-slurry interactive-stream" ${this.getStreamTooltipAttrs("602")} stroke-width="4" />
+        <path d="M 630 570 L 690 570 L 690 275" class="pipeline pipe-slurry interactive-stream" ${this.getStreamTooltipAttrs("602")} stroke-width="4" />
+        <text x="485" y="558" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">1"-CS-RL-SL-6003</text>
         ${this.renderStreamBadge("602", 520, 570)}
 
         <!-- 1"-CS-RL-PLP-6004 (S605): Leached Pulp from R-602 via P-603 to FP-601 -->
-        <path d="M 805 450 L 805 570 L 940 570" class="pipeline pipe-slurry interactive-stream" ${this.getStreamTooltipAttrs("605")} stroke-width="4" />
-        <path d="M 990 570 L 1040 570 L 1040 340 L 1080 340" class="pipeline pipe-slurry interactive-stream" ${this.getStreamTooltipAttrs("605")} stroke-width="4" />
-        <text x="840" y="560" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">1"-CS-RL-PLP-6004</text>
-        ${this.renderStreamBadge("605", 870, 570)}
+        <path d="M 805 450 L 805 570 L 930 570" class="pipeline pipe-slurry interactive-stream" ${this.getStreamTooltipAttrs("605")} stroke-width="4" />
+        <path d="M 980 570 L 1040 570 L 1040 340 L 1080 340" class="pipeline pipe-slurry interactive-stream" ${this.getStreamTooltipAttrs("605")} stroke-width="4" />
+        <text x="825" y="558" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">1"-CS-RL-PLP-6004</text>
+        ${this.renderStreamBadge("605", 865, 570)}
 
         <!-- Cake Discharge (S607): Silica Cake into Residue Silo BN-601 -->
         <path d="M 1140 370 L 1140 560" class="pipeline pipe-silica interactive-stream" ${this.getStreamTooltipAttrs("607")} stroke-width="4" stroke-dasharray="5,3" />
-        <text x="1150" y="470" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">Silica Cake Chute</text>
+        <text x="1152" y="470" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">Silica Cake Chute</text>
         ${this.renderStreamBadge("607", 1140, 430)}
 
         <!-- 1"-FRP-PLP-6005 (S606): Filtrate Line from FP-601 to P-604 & Tank TK-602 -->
-        <path d="M 1200 340 L 1260 340 L 1260 440" class="pipeline pipe-plp-liquor interactive-stream" ${this.getStreamTooltipAttrs("606")} stroke-width="4" />
+        <path d="M 1200 340 L 1265 340 L 1265 440" class="pipeline pipe-plp-liquor interactive-stream" ${this.getStreamTooltipAttrs("606")} stroke-width="4" />
         <path d="M 1300 440 L 1380 440" class="pipeline pipe-plp-liquor interactive-stream" ${this.getStreamTooltipAttrs("606")} stroke-width="4" />
-        <text x="1210" y="325" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">1"-FRP-PLP-6005</text>
-        ${this.renderStreamBadge("606", 1230, 340)}
+        ${PipSymbols.use('pip-sight-glass', 1235, 340, { scale: 0.40 })}
+        <text x="1206" y="318" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">1"-FRP-PLP-6005</text>
+        ${this.renderStreamBadge("606", 1235, 368)}
 
         <!-- 1"-FRP-AlCl3-6006 (S606B): Aluminum Chloride Solution Line to Area 700 -->
-        <path d="M 1450 480 L 1450 620 L 1580 620" class="pipeline pipe-plp-liquor interactive-stream" ${this.getStreamTooltipAttrs("606B")} stroke-width="4" />
-        <use href="#control-valve-sym" x="1480" y="620" />
-        <text x="1505" y="610" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">LV-607</text>
-        <text x="1460" y="640" fill="var(--text-cyan)" font-size="10" font-weight="700" font-family="var(--font-mono)">1"-FRP-AlCl3-6006 &rarr; To Area 700 (S606B)</text>
-        ${this.renderStreamBadge("606B", 1520, 620)}
+        <path d="M 1420 465 L 1420 620 L 1450 620" class="pipeline pipe-plp-liquor interactive-stream" ${this.getStreamTooltipAttrs("606B")} stroke-width="4" />
+        ${PipSymbols.use('pip-control-valve', 1420, 520, { scale: 0.46, rotate: 90, cls: 'pip-control', label: 'LV-607', labelDx: -38, labelDy: 4 })}
+        ${PipSymbols.use('pip-gate-valve', 1420, 575, { scale: 0.38, rotate: 90 })}
+        <text x="1310" y="642" fill="var(--text-cyan)" font-size="9.5" font-weight="700" font-family="var(--font-mono)">1"-FRP-AlCl3-6006 (S606B)</text>
+        ${this.renderStreamBadge("606B", 1365, 620)}
+        ${PipSymbols.renderOffPageConnector(1450, 620, { direction: 'right', line1: 'TO AREA 700', line2: 'DWG PAC-PID-700', targetArea: 700 })}
 
         <!-- 3"-INC-AG-6007: Acid Gas Vent Header into Scrubber SC-601 -->
         <path d="M 415 280 L 415 130 L 580 130" class="pipeline pipe-flue-gas interactive-stream" ${this.getStreamTooltipAttrs("6007")} stroke-width="3" stroke-dasharray="4,2" />
         <path d="M 765 280 L 765 130 L 620 130" class="pipeline pipe-flue-gas interactive-stream" ${this.getStreamTooltipAttrs("6007")} stroke-width="3" stroke-dasharray="4,2" />
-        <text x="440" y="120" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">3"-INC-AG-6007 Acid Gas Vent</text>
+        ${PipSymbols.use('pip-rupture-disc', 415, 228, { scale: 0.38, rotate: 90, cls: 'pip-safety', label: 'PSE-601', labelDx: -38, labelDy: 4 })}
+        ${PipSymbols.use('pip-pressure-safety-valve', 415, 190, { scale: 0.44, cls: 'pip-safety', label: 'PSV-601', labelDx: 42, labelDy: 2 })}
+        ${PipSymbols.use('pip-rupture-disc', 765, 228, { scale: 0.38, rotate: 90, cls: 'pip-safety', label: 'PSE-602', labelDx: -38, labelDy: 4 })}
+        ${PipSymbols.use('pip-pressure-safety-valve', 765, 190, { scale: 0.44, cls: 'pip-safety', label: 'PSV-602', labelDx: 42, labelDy: 2 })}
+        <text x="450" y="118" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">3"-INC-AG-6007 Acid Gas Relief Header</text>
 
         <!-- Utility Cooling Water Lines 1 1/2"-CS150-CWS-6008 & CWR-6011 -->
-        <path d="M 300 640 L 400 640 L 400 460" class="pipeline pipe-cooling-water interactive-stream" ${this.getStreamTooltipAttrs("6008")} stroke-width="2.5" stroke-dasharray="4,2" />
-        <path d="M 400 640 L 750 640 L 750 460" class="pipeline pipe-cooling-water interactive-stream" ${this.getStreamTooltipAttrs("6008")} stroke-width="2.5" stroke-dasharray="4,2" />
-        <path d="M 440 460 L 440 670 L 300 670" class="pipeline pipe-cooling-water interactive-stream" ${this.getStreamTooltipAttrs("6011")} stroke-width="2.5" stroke-dasharray="4,2" />
-        <text x="310" y="630" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">1 1/2"-CS150-CWS-6008</text>
-        <text x="310" y="690" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">1 1/2"-CS150-CWR-6011</text>
+        <path d="M 300 645 L 400 645 L 400 460" class="pipeline pipe-cooling-water interactive-stream" ${this.getStreamTooltipAttrs("6008")} stroke-width="2.5" stroke-dasharray="4,2" />
+        <path d="M 400 645 L 750 645 L 750 460" class="pipeline pipe-cooling-water interactive-stream" ${this.getStreamTooltipAttrs("6008")} stroke-width="2.5" stroke-dasharray="4,2" />
+        <path d="M 440 460 L 440 675 L 300 675" class="pipeline pipe-cooling-water interactive-stream" ${this.getStreamTooltipAttrs("6011")} stroke-width="2.5" stroke-dasharray="4,2" />
+        <text x="305" y="635" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">1 1/2"-CS150-CWS-6008</text>
+        <text x="305" y="694" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">1 1/2"-CS150-CWR-6011</text>
       </g>
 
       <!-- EQUIPMENT LAYER (ISO 10628-2) -->
@@ -1015,15 +932,15 @@ export class PidRenderer {
         <g class="equipment-group" data-tag="TK-601" transform="translate(100, 480)" style="cursor: pointer;">
           <path d="M 0 15 C 0 5, 70 5, 70 15" stroke="var(--pipe-hcl-acid)" stroke-width="2" fill="var(--bg-surface-0)" />
           <rect x="0" y="15" width="70" height="65" stroke="var(--pipe-hcl-acid)" stroke-width="2" fill="var(--bg-surface-0)" />
+          ${PipSymbols.use('pip-vent', 35, -3, { scale: 0.36 })}
+          ${PipSymbols.use('pip-level-gauge', -22, 46, { scale: 0.44 })}
+          ${PipSymbols.use('pip-drain', 35, 92, { scale: 0.32 })}
           <text x="35" y="45" class="equipment-tag-label" font-size="12">TK-601</text>
           <text x="35" y="65" class="equipment-name-label" font-size="9">HCl Tank (32%)</text>
         </g>
 
-        <!-- P-601 HCl Dosing Pump -->
-        <g class="equipment-group" data-tag="P-601" transform="translate(240, 520)" style="cursor: pointer;">
-          <circle cx="18" cy="18" r="14" class="equipment-body" />
-          <text x="18" y="22" class="equipment-tag-label" font-size="8">P-601</text>
-        </g>
+        <!-- P-601 HCl Dosing Pump (PIP PIC001 Assembly) -->
+        ${PipSymbols.renderPumpAssembly({ tag: 'P-601', x: 258, y: 540, scale: 0.62, showHookup: true, valveType: 'diaphragm' })}
 
         <!-- R-601 Stage 1 Leach CSTR Reactor -->
         <g class="equipment-group" data-tag="R-601" transform="translate(340, 270)" style="cursor: pointer;">
@@ -1040,11 +957,8 @@ export class PidRenderer {
           <text x="80" y="135" class="equipment-name-label" font-size="10">Digester Stage 1 (120°C)</text>
         </g>
 
-        <!-- P-602 Slurry Transfer Pump -->
-        <g class="equipment-group" data-tag="P-602" transform="translate(590, 550)" style="cursor: pointer;">
-          <circle cx="18" cy="18" r="14" class="equipment-body" />
-          <text x="18" y="22" class="equipment-tag-label" font-size="8">P-602</text>
-        </g>
+        <!-- P-602 Slurry Transfer Pump (PIP PIC001 Assembly) -->
+        ${PipSymbols.renderPumpAssembly({ tag: 'P-602', x: 608, y: 568, scale: 0.62, showHookup: true, valveType: 'diaphragm' })}
 
         <!-- R-602 Stage 2 Leach CSTR Reactor -->
         <g class="equipment-group" data-tag="R-602" transform="translate(690, 270)" style="cursor: pointer;">
@@ -1061,11 +975,8 @@ export class PidRenderer {
           <text x="80" y="135" class="equipment-name-label" font-size="10">Digester Stage 2 (120°C)</text>
         </g>
 
-        <!-- P-603 Filter Press Feed Pump -->
-        <g class="equipment-group" data-tag="P-603" transform="translate(940, 550)" style="cursor: pointer;">
-          <circle cx="18" cy="18" r="14" class="equipment-body" />
-          <text x="18" y="22" class="equipment-tag-label" font-size="8">P-603</text>
-        </g>
+        <!-- P-603 Filter Press Feed Pump (PIP PIC001 Assembly) -->
+        ${PipSymbols.renderPumpAssembly({ tag: 'P-603', x: 958, y: 568, scale: 0.62, showHookup: true, valveType: 'diaphragm' })}
 
         <!-- FP-601 Plate & Frame Filter Press -->
         <g class="equipment-group" data-tag="FP-601" transform="translate(1080, 290)" style="cursor: pointer;">
@@ -1085,16 +996,15 @@ export class PidRenderer {
           <text x="50" y="58" class="equipment-name-label" font-size="9">Residue Silo</text>
         </g>
 
-        <!-- P-604 Filtrate Pump -->
-        <g class="equipment-group" data-tag="P-604" transform="translate(1260, 420)" style="cursor: pointer;">
-          <circle cx="18" cy="18" r="14" class="equipment-body" />
-          <text x="18" y="22" class="equipment-tag-label" font-size="8">P-604</text>
-        </g>
+        <!-- P-604 Filtrate Pump (PIP PIC001 Assembly) -->
+        ${PipSymbols.renderPumpAssembly({ tag: 'P-604', x: 1278, y: 440, scale: 0.62, showHookup: true, valveType: 'gate' })}
 
         <!-- TK-602 Filtrate Storage Tank -->
         <g class="equipment-group" data-tag="TK-602" transform="translate(1380, 360)" style="cursor: pointer;">
           <path d="M 0 15 C 0 5, 80 5, 80 15" class="equipment-dished-head" />
           <rect x="0" y="15" width="80" height="90" class="equipment-body" />
+          ${PipSymbols.use('pip-vent', 40, -2, { scale: 0.36 })}
+          ${PipSymbols.use('pip-level-gauge', 100, 62, { scale: 0.44 })}
           <text x="40" y="55" class="equipment-tag-label" font-size="12">TK-602</text>
           <text x="40" y="75" class="equipment-name-label" font-size="9">PLP Filtrate Tank</text>
         </g>
@@ -1106,45 +1016,20 @@ export class PidRenderer {
         </g>
       </g>
 
-      <!-- INSTRUMENTATION LAYER -->
+      <!-- INSTRUMENTATION LAYER (ISA-5.1 / PIP PIC001) -->
       <g class="layer-instrumentation" style="display: ${this.layers.instrumentation ? 'inline' : 'none'};">
-        <!-- FFIC-601 Acid/Bauxite Ratio Controller -->
-        <g class="instrument-bubble" data-tag="FFIC-601" transform="translate(260, 160)" style="cursor: pointer;">
-          <circle cx="0" cy="0" r="22" class="instrument-circle" />
-          <line x1="-22" y1="0" x2="22" y2="0" class="instrument-divider" />
-          <text x="0" y="-5" class="instrument-tag-text" font-size="9">FFIC</text>
-          <text x="0" y="12" class="instrument-tag-text" font-size="9">601</text>
-          <rect x="-30" y="24" width="60" height="16" rx="4" fill="var(--bg-surface-0)" stroke="var(--border-medium)" />
-          <text x="0" y="36" id="val-FFIC-601" class="instrument-val-text" font-size="9">1.95:1</text>
-        </g>
-
-        <!-- TIC-605 R-601 Temperature Controller -->
-        <g class="instrument-bubble" data-tag="TIC-605" transform="translate(520, 240)" style="cursor: pointer;">
-          <circle cx="0" cy="0" r="22" class="instrument-circle" />
-          <line x1="-22" y1="0" x2="22" y2="0" class="instrument-divider" />
-          <text x="0" y="-5" class="instrument-tag-text" font-size="10">TIC</text>
-          <text x="0" y="12" class="instrument-tag-text" font-size="10">605</text>
-          <rect x="-30" y="24" width="60" height="16" rx="4" fill="var(--bg-surface-0)" stroke="var(--border-medium)" />
-          <text x="0" y="36" id="val-TIC-605" class="instrument-val-text" font-size="10">120.0 °C</text>
-        </g>
-
-        <!-- TIC-606 R-602 Temperature Controller -->
-        <g class="instrument-bubble" data-tag="TIC-606" transform="translate(870, 240)" style="cursor: pointer;">
-          <circle cx="0" cy="0" r="22" class="instrument-circle" />
-          <line x1="-22" y1="0" x2="22" y2="0" class="instrument-divider" />
-          <text x="0" y="-5" class="instrument-tag-text" font-size="10">TIC</text>
-          <text x="0" y="12" class="instrument-tag-text" font-size="10">606</text>
-          <rect x="-30" y="24" width="60" height="16" rx="4" fill="var(--bg-surface-0)" stroke="var(--border-medium)" />
-          <text x="0" y="36" id="val-TIC-606" class="instrument-val-text" font-size="10">120.0 °C</text>
-        </g>
+        ${PipSymbols.renderInstrument({ tag: 'FFIC-601', x: 255, y: 145, type: 'dcs', pvText: '1.08 ratio', connectPath: 'M 255 165 L 255 205 M 235 145 L 210 145 L 210 202' })}
+        ${PipSymbols.renderInstrument({ tag: 'TIC-605', x: 525, y: 240, type: 'sis', pvText: '120.0 °C', connectPath: 'M 505 240 L 460 295' })}
+        ${PipSymbols.renderInstrument({ tag: 'PT-602', x: 525, y: 340, type: 'field', pvText: '3.01 bara', connectPath: 'M 505 340 L 495 340' })}
+        ${PipSymbols.renderInstrument({ tag: 'LIC-604', x: 525, y: 425, type: 'dcs', pvText: '72.0 %', connectPath: 'M 505 425 L 495 425' })}
+        ${PipSymbols.renderInstrument({ tag: 'TIC-606', x: 878, y: 240, type: 'dcs', pvText: '120.0 °C', connectPath: 'M 858 240 L 820 295' })}
+        ${PipSymbols.renderInstrument({ tag: 'LIC-607', x: 1510, y: 500, type: 'dcs', pvText: '72.0 %', connectPath: 'M 1490 500 L 1460 445 M 1490 520 L 1440 520' })}
       </g>
 
       <!-- INTERLOCKS & SIS LAYER -->
       <g class="layer-interlocks" style="display: ${this.layers.interlocks ? 'inline' : 'none'};">
-        <path d="M 520 218 L 520 70 L 340 70 L 340 430" fill="none" stroke="var(--color-rose)" stroke-width="2" stroke-dasharray="6,4" />
-        <polygon points="430,60 440,70 430,80 420,70" fill="var(--color-rose)" stroke="var(--color-rose)" stroke-width="1.5" />
-        <text x="430" y="73" fill="#ffffff" font-size="7" font-weight="900" text-anchor="middle">I-01</text>
-        <text x="430" y="93" fill="var(--text-rose)" font-size="9" font-weight="700" text-anchor="middle">SIS TRIP TAHH-605 &gt; 140°C</text>
+        <path d="M 525 220 L 525 68 L 310 68 L 310 382 L 320 382" fill="none" stroke="var(--color-rose)" stroke-width="2" stroke-dasharray="6,4" />
+        ${PipSymbols.renderInterlockDiamond(420, 68, 'I-01', 'SIS TRIP TAHH-605 > 140°C -> CLOSE SDV-601', { captionDy: 24 })}
       </g>
     `;
   }
@@ -1158,12 +1043,12 @@ export class PidRenderer {
       <!-- PIPING LAYER -->
       <g class="layer-piping" style="display: ${this.layers.piping ? 'inline' : 'none'};">
         <!-- 2"-PTFE150-PLP-7001 (S701): AlCl3 Solution Feed from Area 600 into TK-701 & R-701 -->
-        <path d="M 40 280 L 100 280" class="pipeline pipe-plp-liquor interactive-stream" ${this.getStreamTooltipAttrs("701")} stroke-width="4" />
+        <path d="M 150 280 L 170 280" class="pipeline pipe-plp-liquor interactive-stream" ${this.getStreamTooltipAttrs("701")} stroke-width="4" />
+        ${PipSymbols.renderOffPageConnector(150, 280, { direction: 'left', line1: 'FROM AREA 600', line2: 'DWG PAC-PID-600', targetArea: 600 })}
         <path d="M 170 320 L 360 320" class="pipeline pipe-plp-liquor interactive-stream" ${this.getStreamTooltipAttrs("701")} stroke-width="4" />
-        <use href="#control-valve-sym" x="240" y="320" />
-        <text x="265" y="310" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">CV-702</text>
-        <text x="50" y="265" fill="var(--text-tertiary)" font-size="10" font-family="var(--font-mono)">2"-PTFE150-PLP-7001 (From A-600)</text>
-        ${this.renderStreamBadge("701", 120, 280)}
+        ${PipSymbols.use('pip-control-valve', 260, 320, { scale: 0.48, cls: 'pip-control', label: 'CV-702', labelDx: 0, labelDy: -22 })}
+        <text x="195" y="346" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">2"-PTFE150-PLP-7001</text>
+        ${this.renderStreamBadge("701", 316, 320)}
 
         <!-- 2"-PTFE150-CAA-7002 (S702): Calcium Aluminate Powder Feeder into R-701 -->
         <path d="M 440 180 L 440 280" class="pipeline pipe-calcined-solids interactive-stream" ${this.getStreamTooltipAttrs("702")} stroke-width="3.5" stroke-dasharray="5,2" />
@@ -1176,48 +1061,55 @@ export class PidRenderer {
         ${this.renderStreamBadge("704", 510, 520)}
 
         <!-- 2"-PTFE150-PAC-7005 (S705): Pump P-701 Discharge into Filter FP-701 -->
-        <path d="M 630 520 L 680 520 L 680 470" class="pipeline pipe-pac-product interactive-stream" ${this.getStreamTooltipAttrs("705")} stroke-width="4" />
-        <text x="635" y="505" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">2"-PTFE150-PAC-7005</text>
-        ${this.renderStreamBadge("705", 655, 520)}
+        <path d="M 622 520 L 715 520 L 715 458" class="pipeline pipe-pac-product interactive-stream" ${this.getStreamTooltipAttrs("705")} stroke-width="4" />
+        <text x="630" y="505" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">2"-PTFE150-PAC-7005</text>
+        ${this.renderStreamBadge("705", 662, 520)}
 
         <!-- 2"-PTFE150-PAC-7006 (S706): Filtered PAC into Maturation Vessel R-702 -->
-        <path d="M 750 420 L 800 420 L 800 320 L 860 320" class="pipeline pipe-pac-product interactive-stream" ${this.getStreamTooltipAttrs("706")} stroke-width="4" />
-        <text x="755" y="410" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">2"-PTFE150-PAC-7006</text>
+        <path d="M 745 420 L 800 420 L 800 320 L 860 320" class="pipeline pipe-pac-product interactive-stream" ${this.getStreamTooltipAttrs("706")} stroke-width="4" />
+        <text x="755" y="408" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">2"-PTFE150-PAC-7006</text>
         ${this.renderStreamBadge("706", 800, 370)}
 
         <!-- 2"-PTFE150-PAC-7007 (S707): Aging Tank R-702 to Pump P-702 -->
-        <path d="M 945 450 L 945 520 L 1080 520" class="pipeline pipe-pac-product interactive-stream" ${this.getStreamTooltipAttrs("707")} stroke-width="4" />
+        <path d="M 945 450 L 945 520 L 1072 520" class="pipeline pipe-pac-product interactive-stream" ${this.getStreamTooltipAttrs("707")} stroke-width="4" />
         <text x="955" y="510" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">2"-PTFE150-PAC-7007</text>
         ${this.renderStreamBadge("707", 1010, 520)}
 
         <!-- 2"-PTFE150-PAC-7008 (S708): Pump P-702 to Product Cooler E-701 -->
-        <path d="M 1130 520 L 1180 520 L 1180 460" class="pipeline pipe-pac-product interactive-stream" ${this.getStreamTooltipAttrs("708")} stroke-width="4" />
-        <text x="1135" y="505" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">2"-PTFE150-PAC-7008</text>
-        ${this.renderStreamBadge("708", 1155, 520)}
+        <path d="M 1118 520 L 1180 520 L 1180 432" class="pipeline pipe-pac-product interactive-stream" ${this.getStreamTooltipAttrs("708")} stroke-width="4" />
+        <text x="1125" y="505" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">2"-PTFE150-PAC-7008</text>
+        ${this.renderStreamBadge("708", 1150, 520)}
 
         <!-- 2"-PTFE150-PAC-7009 (S709): Cooled PAC into Product Storage TK-702 -->
-        <path d="M 1230 420 L 1300 420 L 1300 320 L 1360 320" class="pipeline pipe-pac-product interactive-stream" ${this.getStreamTooltipAttrs("709")} stroke-width="4" />
-        <text x="1235" y="410" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">2"-PTFE150-PAC-7009</text>
-        ${this.renderStreamBadge("709", 1300, 370)}
+        <path d="M 1245 420 L 1300 420 L 1300 320 L 1360 320" class="pipeline pipe-pac-product interactive-stream" ${this.getStreamTooltipAttrs("709")} stroke-width="4" />
+        ${PipSymbols.use('pip-sight-glass', 1300, 365, { scale: 0.40, rotate: 90 })}
+        <text x="1232" y="405" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">2"-PTFE150-PAC-7009</text>
+        ${this.renderStreamBadge("709", 1300, 405)}
 
         <!-- 2"-PTFE150-PAC-7010 (S710): Tanker Loadout Line from TK-702 -->
-        <path d="M 1480 480 L 1480 620 L 1580 620" class="pipeline pipe-pac-product interactive-stream" ${this.getStreamTooltipAttrs("710")} stroke-width="4" />
-        <text x="1410" y="610" fill="var(--text-cyan)" font-size="11" font-weight="700" font-family="var(--font-mono)">2"-PTFE150-PAC-7010 &rarr; Product Tanker Loadout (S710)</text>
-        ${this.renderStreamBadge("710", 1520, 620)}
+        <path d="M 1420 480 L 1420 620 L 1450 620" class="pipeline pipe-pac-product interactive-stream" ${this.getStreamTooltipAttrs("710")} stroke-width="4" />
+        ${PipSymbols.use('pip-gate-valve', 1420, 540, { scale: 0.42, rotate: 90, label: 'HV-701', labelDx: -38, labelDy: 4 })}
+        ${PipSymbols.use('pip-sight-glass', 1420, 585, { scale: 0.36, rotate: 90 })}
+        <text x="1310" y="642" fill="var(--text-cyan)" font-size="9.5" font-weight="700" font-family="var(--font-mono)">2"-PTFE150-PAC-7010 (S710)</text>
+        ${this.renderStreamBadge("710", 1365, 620)}
+        ${PipSymbols.renderOffPageConnector(1450, 620, { direction: 'right', line1: 'PAC LOADOUT', line2: 'DISPATCH GANTRY' })}
 
         <!-- Utility Cooling Water Lines to E-701 -->
-        <path d="M 1205 320 L 1205 395" class="pipeline pipe-cooling-water interactive-stream" ${this.getStreamTooltipAttrs("7010")} stroke-width="2.5" stroke-dasharray="4,2" />
-        <text x="1215" y="350" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">2"-CS150-CWS-7010</text>
-        <path d="M 1205 445 L 1205 500" class="pipeline pipe-cooling-water interactive-stream" ${this.getStreamTooltipAttrs("7011")} stroke-width="2.5" stroke-dasharray="4,2" />
-        <text x="1215" y="480" fill="var(--text-tertiary)" font-size="9" font-family="var(--font-mono)">2"-CS150-CWR-7011</text>
+        <path d="M 1205 320 L 1205 398" class="pipeline pipe-cooling-water interactive-stream" ${this.getStreamTooltipAttrs("7010")} stroke-width="2.5" stroke-dasharray="4,2" />
+        ${PipSymbols.use('pip-gate-valve', 1205, 345, { scale: 0.32, rotate: 90 })}
+        <text x="1216" y="346" fill="var(--text-tertiary)" font-size="8.5" font-family="var(--font-mono)">CWS-7010</text>
+        <path d="M 1205 445 L 1205 505" class="pipeline pipe-cooling-water interactive-stream" ${this.getStreamTooltipAttrs("7011")} stroke-width="2.5" stroke-dasharray="4,2" />
+        <text x="1216" y="485" fill="var(--text-tertiary)" font-size="8.5" font-family="var(--font-mono)">CWR-7011</text>
       </g>
 
       <!-- EQUIPMENT LAYER (ISO 10628-2) -->
       <g class="layer-equipment" style="display: ${this.layers.equipment ? 'inline' : 'none'};">
         <!-- AlCl3 Feed Tank TK-701 -->
-        <g class="equipment-group" data-tag="TK-701" transform="translate(100, 260)" style="cursor: pointer;">
+        <g class="equipment-group" data-tag="TK-701" transform="translate(170, 260)" style="cursor: pointer;">
           <path d="M 0 15 C 0 5, 70 5, 70 15" class="equipment-dished-head" />
           <rect x="0" y="15" width="70" height="90" class="equipment-body" />
+          ${PipSymbols.use('pip-vent', 35, -3, { scale: 0.34 })}
+          ${PipSymbols.use('pip-level-gauge', -20, 60, { scale: 0.44 })}
           <text x="35" y="55" class="equipment-tag-label" font-size="11">TK-701</text>
           <text x="35" y="75" class="equipment-name-label" font-size="8">AlCl3 Feed</text>
         </g>
@@ -1245,19 +1137,13 @@ export class PidRenderer {
           <text x="90" y="145" class="equipment-name-label" font-size="9">Target Basicity: 48.5%</text>
         </g>
 
-        <!-- Reactor Discharge Pump P-701 -->
-        <g class="equipment-group" data-tag="P-701" transform="translate(580, 500)" style="cursor: pointer;">
-          <circle cx="18" cy="18" r="14" class="equipment-body" />
-          <text x="18" y="22" class="equipment-tag-label" font-size="8">P-701</text>
-        </g>
+        <!-- Reactor Discharge Pump P-701 (PIP PIC001 Assembly) -->
+        ${PipSymbols.renderPumpAssembly({ tag: 'P-701', x: 598, y: 520, scale: 0.62, showHookup: true, valveType: 'diaphragm' })}
 
-        <!-- Clarification Filter FP-701 -->
-        <g class="equipment-group" data-tag="FP-701" transform="translate(680, 390)" style="cursor: pointer;">
-          <rect x="0" y="0" width="70" height="70" class="equipment-body" />
-          <line x1="15" y1="10" x2="15" y2="60" stroke="var(--border-strong)" stroke-width="2" />
-          <line x1="35" y1="10" x2="35" y2="60" stroke="var(--border-strong)" stroke-width="2" />
-          <line x1="55" y1="10" x2="55" y2="60" stroke="var(--border-strong)" stroke-width="2" />
-          <text x="35" y="40" class="equipment-tag-label" font-size="10">FP-701</text>
+        <!-- Clarification Filter FP-701 (PIP PIC001 Filter) -->
+        <g class="equipment-group" data-tag="FP-701" transform="translate(715, 420)" style="cursor: pointer;">
+          ${PipSymbols.use('pip-filter', 0, 0, { scale: 0.85 })}
+          <text x="0" y="32" class="equipment-tag-label" font-size="10">FP-701 Filter</text>
         </g>
 
         <!-- Maturation Reactor R-702 -->
@@ -1275,19 +1161,13 @@ export class PidRenderer {
           <text x="90" y="145" class="equipment-name-label" font-size="9">60°C Ageing (2 Hours)</text>
         </g>
 
-        <!-- Product Pump P-702 -->
-        <g class="equipment-group" data-tag="P-702" transform="translate(1080, 500)" style="cursor: pointer;">
-          <circle cx="18" cy="18" r="14" class="equipment-body" />
-          <text x="18" y="22" class="equipment-tag-label" font-size="8">P-702</text>
-        </g>
+        <!-- Product Pump P-702 (PIP PIC001 Assembly) -->
+        ${PipSymbols.renderPumpAssembly({ tag: 'P-702', x: 1095, y: 520, scale: 0.62, showHookup: true, valveType: 'diaphragm' })}
 
-        <!-- Shell & Tube Product Cooler E-701 -->
-        <g class="equipment-group" data-tag="E-701" transform="translate(1180, 395)" style="cursor: pointer;">
-          <circle cx="25" cy="25" r="25" class="equipment-body" />
-          <line x1="0" y1="25" x2="50" y2="25" stroke="var(--color-cyan)" stroke-width="3" />
-          <line x1="25" y1="0" x2="25" y2="18" stroke="var(--color-blue)" stroke-width="2" />
-          <line x1="25" y1="32" x2="25" y2="50" stroke="var(--color-blue)" stroke-width="2" />
-          <text x="25" y="65" class="equipment-tag-label" font-size="10">E-701</text>
+        <!-- Shell & Tube Product Cooler E-701 (PIP PIC001 Symbol) -->
+        <g class="equipment-group" data-tag="E-701" transform="translate(1205, 420)" style="cursor: pointer;">
+          ${PipSymbols.use('pip-shell-and-tube-heat-exchanger', 0, 0, { scale: 0.88 })}
+          <text x="0" y="34" class="equipment-tag-label" font-size="10">E-701 Cooler</text>
         </g>
 
         <!-- Finished PAC Product Storage Tank TK-702 -->
@@ -1296,43 +1176,27 @@ export class PidRenderer {
           <rect x="0" y="30" width="180" height="190" class="equipment-body" style="stroke: var(--color-cyan); stroke-width: 2.5;" />
           <line x1="165" y1="40" x2="165" y2="210" stroke="var(--text-secondary)" stroke-width="2" />
           <rect x="10" y="90" width="160" height="125" fill="rgba(6, 182, 212, 0.18)" />
+          ${PipSymbols.use('pip-vent', 38, -2, { scale: 0.40 })}
+          ${PipSymbols.use('pip-level-gauge', 194, 125, { scale: 0.56 })}
+          ${PipSymbols.use('pip-drain', 38, 224, { scale: 0.36 })}
           <text x="90" y="115" class="equipment-tag-label" font-size="16">TK-702</text>
           <text x="90" y="135" class="equipment-name-label" font-size="11" style="fill: var(--color-cyan); font-weight: 800;">Finished PAC Storage</text>
           <text x="90" y="155" class="equipment-name-label" font-size="10">30,000 TPA Design (18% Al2O3)</text>
         </g>
       </g>
 
-      <!-- INSTRUMENTATION LAYER -->
+      <!-- INSTRUMENTATION LAYER (ISA-5.1 / PIP PIC001) -->
       <g class="layer-instrumentation" style="display: ${this.layers.instrumentation ? 'inline' : 'none'};">
-        <!-- pHIC-701 Basification pH Controller -->
-        <g class="instrument-bubble" data-tag="pHIC-701" transform="translate(380, 210)" style="cursor: pointer;">
-          <circle cx="0" cy="0" r="22" class="instrument-circle" />
-          <line x1="-22" y1="0" x2="22" y2="0" class="instrument-divider" />
-          <text x="0" y="-5" class="instrument-tag-text" font-size="9">pHIC</text>
-          <text x="0" y="12" class="instrument-tag-text" font-size="10">701</text>
-          <rect x="-28" y="24" width="56" height="16" rx="4" fill="var(--bg-surface-0)" stroke="var(--border-medium)" />
-          <text x="0" y="36" id="val-pHIC-701" class="instrument-val-text" font-size="10">4.10 pH</text>
-        </g>
+        ${PipSymbols.renderInstrument({ tag: 'pHIC-701', x: 350, y: 205, type: 'dcs', pvText: '4.10 pH', connectPath: 'M 350 225 L 390 285' })}
+        ${PipSymbols.renderInstrument({ tag: 'TIC-701', x: 565, y: 225, type: 'dcs', pvText: '65.0 °C', connectPath: 'M 545 225 L 520 295' })}
+        ${PipSymbols.renderInstrument({ tag: 'TIC-702', x: 1065, y: 225, type: 'dcs', pvText: '60.0 °C', connectPath: 'M 1045 225 L 1020 295' })}
+        ${PipSymbols.renderInstrument({ tag: 'LT-702', x: 1500, y: 215, type: 'field', pvText: '54.2 %', connectPath: 'M 1500 235 L 1500 278' })}
+      </g>
 
-        <!-- TIC-701 Basification Temp -->
-        <g class="instrument-bubble" data-tag="TIC-701" transform="translate(560, 220)" style="cursor: pointer;">
-          <circle cx="0" cy="0" r="20" class="instrument-circle" />
-          <line x1="-20" y1="0" x2="20" y2="0" class="instrument-divider" />
-          <text x="0" y="-4" class="instrument-tag-text" font-size="9">TIC</text>
-          <text x="0" y="11" class="instrument-tag-text" font-size="9">701</text>
-          <rect x="-28" y="24" width="56" height="16" rx="4" fill="var(--bg-surface-0)" stroke="var(--border-medium)" />
-          <text x="0" y="36" id="val-TIC-701" class="instrument-val-text" font-size="9">65.0 °C</text>
-        </g>
-
-        <!-- LT-701 Storage Tank Level -->
-        <g class="instrument-bubble" data-tag="LT-701" transform="translate(1500, 230)" style="cursor: pointer;">
-          <circle cx="0" cy="0" r="20" class="instrument-circle" />
-          <line x1="-20" y1="0" x2="20" y2="0" class="instrument-divider" />
-          <text x="0" y="-4" class="instrument-tag-text" font-size="9">LT</text>
-          <text x="0" y="11" class="instrument-tag-text" font-size="9">701</text>
-          <rect x="-28" y="24" width="56" height="16" rx="4" fill="var(--bg-surface-0)" stroke="var(--border-medium)" />
-          <text x="0" y="36" id="val-LT-701" class="instrument-val-text" font-size="9">78.5 %</text>
-        </g>
+      <!-- INTERLOCKS & SIS LAYER -->
+      <g class="layer-interlocks" style="display: ${this.layers.interlocks ? 'inline' : 'none'};">
+        <path d="M 350 185 L 350 128 L 380 128" fill="none" stroke="var(--color-rose)" stroke-width="1.8" stroke-dasharray="6,4" />
+        ${PipSymbols.renderInterlockDiamond(310, 128, 'I-05', 'pH HI-HI -> TRIP FE-701', { captionDy: -20 })}
       </g>
     `;
   }
@@ -1364,6 +1228,18 @@ export class PidRenderer {
         e.stopPropagation();
         const tag = el.getAttribute("data-tag");
         if (this.onSelectInstrument) this.onSelectInstrument(tag);
+      });
+    });
+
+    // 3b. Click on Off-Page Connectors (Navigate directly between Area P&IDs)
+    this.container.querySelectorAll(".opc-link[data-target-area]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const targetArea = parseInt(el.getAttribute("data-target-area"), 10);
+        if (!Number.isNaN(targetArea)) {
+          this.setArea(targetArea);
+          window.dispatchEvent(new CustomEvent("pid-area-changed", { detail: { area: targetArea } }));
+        }
       });
     });
 
@@ -1434,7 +1310,7 @@ export class PidRenderer {
     for (const [tag, inst] of Object.entries(this.engine.instruments)) {
       const el = this.container.querySelector(`#val-${tag}`);
       if (el && inst.pv !== undefined) {
-        el.textContent = `${inst.pv.toFixed(1)} ${inst.engineeringUnits || ''}`;
+        el.textContent = `${inst.pv.toFixed(1)} ${inst.units || inst.engineeringUnits || ''}`;
       }
     }
   }

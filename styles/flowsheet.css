@@ -371,6 +371,216 @@
   display: none !important;
 }
 
+/* ==========================================================================
+   PIP PIC001 / ISA-5.1 / ISO 10628-2 SYMBOL & CAD SHEET STYLES
+   ========================================================================== */
+.pip-instance path,
+.pip-instance rect,
+.pip-instance circle,
+.pip-instance ellipse,
+.pip-instance polygon {
+  fill: none;
+  stroke: var(--text-primary);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pip-instance .pip-fill {
+  fill: var(--text-primary);
+  stroke: var(--text-primary);
+}
+
+.pip-instance .pip-mask {
+  fill: var(--bg-surface-0);
+  stroke: var(--text-primary);
+}
+
+.pip-instance .pip-break {
+  fill: var(--bg-app);
+  stroke: none;
+}
+
+.pip-instance text {
+  fill: var(--text-primary);
+  stroke: none;
+  font-family: var(--font-hud);
+  font-weight: 700;
+}
+
+.pip-safety path,
+.pip-safety rect,
+.pip-safety circle,
+.pip-safety polygon {
+  stroke: var(--color-rose);
+}
+
+.pip-safety .pip-fill {
+  fill: var(--color-rose);
+  stroke: var(--color-rose);
+}
+
+.pip-safety text {
+  fill: var(--text-rose);
+}
+
+.pip-control .pip-control-dome {
+  stroke: var(--color-cyan);
+  fill: var(--bg-surface-0);
+}
+
+.pip-control path:not(.pip-break) {
+  stroke: var(--text-primary);
+}
+
+.pip-tag-label {
+  font-family: var(--font-hud);
+  font-size: 9.5px;
+  font-weight: 700;
+  fill: var(--text-secondary);
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--bg-app);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+/* ISA-5.1 DCS Shared Display Square + SIS Styling */
+.instrument-dcs-box {
+  fill: var(--bg-surface-0);
+  stroke: var(--border-cyan);
+  stroke-width: 1.5;
+}
+
+.instrument-bubble.sis-loop .instrument-dcs-box,
+.instrument-bubble.sis-loop .instrument-circle,
+.instrument-bubble.sis-loop .instrument-divider {
+  stroke: var(--color-rose);
+}
+
+.instrument-bubble.sis-loop .instrument-tag-text {
+  fill: var(--text-rose);
+}
+
+/* PIP PIC001 Off-Page Connectors */
+.opc-polygon {
+  fill: var(--bg-surface-0);
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+  transition: fill 0.15s ease, stroke 0.15s ease;
+}
+
+.opc-text-primary {
+  font-family: var(--font-hud);
+  font-size: 9px;
+  font-weight: 700;
+  fill: var(--text-primary);
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+.opc-text-secondary {
+  font-family: var(--font-mono);
+  font-size: 7px;
+  font-weight: 600;
+  fill: var(--text-tertiary);
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+.opc-link {
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.opc-link:hover .opc-polygon {
+  fill: var(--bg-cyan-subtle);
+  stroke: var(--color-cyan);
+}
+
+.opc-link:hover .opc-text-primary {
+  fill: var(--text-cyan);
+}
+
+/* CAD Drawing Frame, Grid Reference, Title Block & Legend Strip */
+.cad-frame-outer {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.8;
+}
+
+.cad-frame-inner {
+  fill: none;
+  stroke: var(--border-medium);
+  stroke-width: 0.9;
+}
+
+.cad-grid-tick {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+
+.cad-grid-label {
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  font-weight: 700;
+  fill: var(--text-tertiary);
+  text-anchor: middle;
+}
+
+.cad-box-bg {
+  fill: var(--bg-surface-0);
+  stroke: var(--border-strong);
+  stroke-width: 1.3;
+}
+
+.cad-tb-line {
+  stroke: var(--border-medium);
+  stroke-width: 1;
+}
+
+.cad-meta-kicker {
+  font-family: var(--font-condensed);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  fill: var(--text-tertiary);
+}
+
+.cad-std-txt {
+  font-family: var(--font-alarm);
+  font-size: 7.5px;
+  font-weight: 700;
+  fill: var(--text-cyan);
+}
+
+.cad-title-main {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--text-primary);
+}
+
+.cad-meta-sub {
+  font-family: var(--font-mono);
+  font-size: 7px;
+  fill: var(--text-tertiary);
+}
+
+.cad-dwg-no {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  fill: var(--text-primary);
+}
+
+.cad-legend-txt {
+  font-family: var(--font-hud);
+  font-size: 8.5px;
+  font-weight: 700;
+  fill: var(--text-secondary);
+}
+
 .hide-layer-electrical .electrical-element {
   display: none !important;
 }

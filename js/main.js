@@ -10,13 +10,13 @@ import { SoftSensorModule } from './engine/softSensors.js?v=2.4.1';
 import { EconomicsEngine } from './engine/economicsEngine.js?v=2.4.1';
 import { GhanaEsgEngine } from './engine/ghanaEsgEngine.js?v=2.4.1';
 
-import { PfdRenderer } from './ui/pfdRenderer.js?v=2.7.0';
-import { PidRenderer } from './ui/pidRenderer.js?v=2.7.0';
-import { FaceplateModal } from './ui/faceplateModal.js?v=2.7.0';
-import { FeedControlsModal } from './ui/feedControlsModal.js?v=2.7.0';
-import { InspectorDrawer } from './ui/inspectorDrawer.js?v=2.7.0';
-import { AnalyticsView } from './ui/analyticsView.js?v=2.7.0';
-import { TooltipManager } from './ui/tooltipManager.js?v=2.7.0';
+import { PfdRenderer } from './ui/pfdRenderer.js?v=2.8.0';
+import { PidRenderer } from './ui/pidRenderer.js?v=2.8.0';
+import { FaceplateModal } from './ui/faceplateModal.js?v=2.8.0';
+import { FeedControlsModal } from './ui/feedControlsModal.js?v=2.8.0';
+import { InspectorDrawer } from './ui/inspectorDrawer.js?v=2.8.0';
+import { AnalyticsView } from './ui/analyticsView.js?v=2.8.0';
+import { TooltipManager } from './ui/tooltipManager.js?v=2.8.0';
 
 class DigitalTwinApp {
   constructor() {
@@ -167,6 +167,19 @@ class DigitalTwinApp {
     // 7. Hash-based URL Routing & Deep Linking (e.g. #area-100, #pfd, #hazop)
     window.addEventListener("hashchange", () => this.handleHashRoute());
     this.handleHashRoute();
+
+    // 8. Synchronize Sidebar & URL Hash when P&ID Off-Page Connectors navigate areas
+    window.addEventListener("pid-area-changed", (e) => {
+      const targetArea = e.detail && e.detail.area;
+      if (!targetArea) return;
+      document.querySelectorAll(".nav-list .nav-link").forEach(l => {
+        const isTarget = l.getAttribute("data-view") === "pid" && l.getAttribute("data-area") == targetArea;
+        l.classList.toggle("active", isTarget);
+      });
+      if (window.location.hash !== `#area-${targetArea}`) {
+        history.replaceState(null, "", `#area-${targetArea}`);
+      }
+    });
   }
 
   handleHashRoute() {
